@@ -451,6 +451,53 @@ async function t(nombre, fn) {
     assert(await pe.evaluate(() => !!document.querySelector('#revL .rv-sum')), 'la revisión falla con textos corruptos');
     await pe.context().close();
   });
+  await t('móvil/tablet en horizontal: el editor ya no se bloquea desde 700 px, se puede añadir con un toque y sin desbordes; en vertical sí avisa', async () => {
+    const pm = await nuevaPagina(EDI); await pm.waitForTimeout(900);
+    const aviso = () => pm.evaluate(() => getComputedStyle(document.getElementById('aviso')).display);
+    for (const [w, h] of [[844, 390], [760, 380], [700, 340]]) {
+      await pm.setViewportSize({ width: w, height: h }); await pm.waitForTimeout(250);
+      assert(await aviso() === 'none', 'el editor se bloquea a ' + w + ' px');
+      const o = await pm.evaluate(() => ({ sw: document.documentElement.scrollWidth - innerWidth, top: document.getElementById('top').scrollWidth - document.getElementById('top').clientWidth }));
+      assert(o.sw <= 0 && o.top <= 1, 'desborda a ' + w + ' px: ' + JSON.stringify(o));
+    }
+    const n0 = await pm.evaluate(() => window.__editor.S.componentes.length);
+    await pm.locator('#left .tile').first().click(); await pm.waitForTimeout(300);
+    assert(await pm.evaluate(() => window.__editor.S.componentes.length) === n0 + 1, 'no se puede añadir un elemento con un toque');
+    await pm.setViewportSize({ width: 600, height: 900 }); await pm.waitForTimeout(250);
+    assert(await aviso() === 'flex', 'en vertical (600 px) debería avisar');
+    await pm.context().close();
+  });
+  await t('paneles laterales plegables: teclas [ y ], pestañas del borde, el lienzo gana sitio, se recuerda, no actúa al escribir y la guía los muestra y los devuelve', async () => {
+    const pp = await nuevaPagina(EDI); await pp.waitForTimeout(900);
+    const m = () => pp.evaluate(() => ({ cls: document.body.className.replace(/\s+/g, ' ').trim(), stage: Math.round(document.getElementById('stage').getBoundingClientRect().width), vL: getComputedStyle(document.getElementById('left')).visibility, vR: getComputedStyle(document.getElementById('insp')).visibility }));
+    const a = await m(); assert(!/sin-/.test(a.cls) && a.vL === 'visible' && a.vR === 'visible', 'estado inicial: ' + JSON.stringify(a));
+    await pp.keyboard.press('['); await pp.waitForTimeout(150);
+    let b = await m(); assert(/sin-izq/.test(b.cls) && b.vL === 'hidden' && b.stage > a.stage + 200, 'no oculta el izquierdo con [: ' + JSON.stringify(b));
+    await pp.click('#panR'); await pp.waitForTimeout(150);
+    let c = await m(); assert(/sin-der/.test(c.cls) && c.vR === 'hidden' && c.stage > b.stage + 250, 'la pestaña derecha no oculta: ' + JSON.stringify(c));
+    assert(await pp.evaluate(() => document.getElementById('panR').getAttribute('aria-expanded')) === 'false', 'aria-expanded mal');
+    // recordar: lo guardado, y una visita posterior que arranca con ese estado (sin depender de recargar la misma página)
+    assert(await pp.evaluate(() => localStorage.getItem('panel_izq') + localStorage.getItem('panel_der')) === '11', 'no guarda la elección de paneles');
+    const pv = await nuevaPagina(EDI, { antes: async q => { await q.addInitScript(() => { try { localStorage.setItem('panel_izq', '0'); localStorage.setItem('panel_der', '1'); } catch (e) { } }); } });
+    await pv.waitForTimeout(500);
+    const cv = await pv.evaluate(() => document.body.className.replace(/\s+/g, ' ').trim()); assert(cv === 'sin-der', 'no arranca con el estado guardado: «' + cv + '»');
+    await pv.context().close();
+    // la guía los muestra y al cerrar los vuelve a ocultar (pp sigue con ambos ocultos)
+    await pp.click('#bAyuda'); await pp.waitForTimeout(400);
+    let g = await m(); assert(!/sin-/.test(g.cls), 'la guía no muestra los paneles');
+    await pp.keyboard.press('Escape'); await pp.waitForTimeout(300);
+    g = await m(); assert(/sin-izq/.test(g.cls) && /sin-der/.test(g.cls), 'al cerrar la guía no se restauran: ' + g.cls);
+    // mostrar con las teclas y con la paleta; no actúan escribiendo
+    await pp.keyboard.press('['); await pp.keyboard.press(']'); await pp.waitForTimeout(150);
+    g = await m(); assert(!/sin-/.test(g.cls), 'no vuelve a mostrar: ' + g.cls);
+    await pp.click('#left input[type="text"], #left input'); await pp.keyboard.type('[]'); await pp.waitForTimeout(150);
+    g = await m(); assert(!/sin-/.test(g.cls), 'las teclas [ ] actuaron mientras se escribía');
+    assert(await pp.evaluate(() => document.querySelector('#left input').value) === '[]', 'no escribió en el buscador');
+    // las pestañas no tapan la barra superior
+    const sol = await pp.evaluate(() => { const t = document.getElementById('top').getBoundingClientRect(); return ['panL', 'panR'].some(id => document.getElementById(id).getBoundingClientRect().top < t.bottom); });
+    assert(!sol, 'las pestañas de los paneles invaden la barra superior');
+    await pp.context().close();
+  });
   await t('barra superior: cabe sin desbordar y «Exportar» siempre es visible (1280, 1100 y 900 px de ancho)', async () => {
     const f = [];
     for (const w of [1280, 1100, 900]) {

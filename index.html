@@ -10,7 +10,7 @@
 *,*::before,*::after{box-sizing:border-box}
 :root{--ink:#1a1814;--cream:#f5f2ed;--warm:#8b7355;--lw:#c9b99a;--bg:#ece7de;--white:#fff;--bd:#e2d9cc;--ac:#b8894a;--danger:#c0392b;--ok:#27ae60}
 html,body{height:100%;margin:0}
-body{font-family:'Montserrat',sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-rows:54px 1fr;grid-template-columns:276px minmax(0,1fr) 334px;overflow:hidden;font-size:13px}
+body{font-family:'Montserrat',sans-serif;color:var(--ink);background:var(--bg);display:grid;grid-template-rows:54px 1fr;grid-template-columns:var(--cl,276px) minmax(0,1fr) var(--cr,334px);--cl:276px;--cr:334px;overflow:hidden;font-size:13px}
 button{font-family:inherit;cursor:pointer}
 /* barra superior */
 #top{container-type:inline-size;min-width:0;grid-column:1/-1;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--ink);color:var(--cream);z-index:40}
@@ -251,9 +251,17 @@ body.mp-dock #tourInv{bottom:calc(var(--dockH,300px) + 16px)}
 #toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,12px);background:var(--ink);color:var(--cream);padding:11px 22px;font-size:12px;letter-spacing:.06em;border-radius:4px;opacity:0;pointer-events:none;transition:all .25s;z-index:999}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #aviso{display:none;position:fixed;inset:54px 0 0 0;background:var(--cream);z-index:200;align-items:center;justify-content:center;text-align:center;padding:30px;line-height:1.8}
-@media(max-width:1180px){body{grid-template-columns:232px minmax(0,1fr) 290px}.tile{font-size:10.5px}}
-@media(max-width:960px){body{grid-template-columns:204px minmax(0,1fr) 262px}}
-@media(max-width:860px){#aviso{display:flex}}
+@media(max-width:1180px){body{--cl:232px;--cr:290px}.tile{font-size:10.5px}}
+@media(max-width:960px){body{--cl:204px;--cr:262px}}
+@media(max-width:820px){body{--cl:176px;--cr:224px}}
+body.sin-izq{--cl:0px}body.sin-der{--cr:0px}
+body.sin-izq #left,body.sin-der #insp{visibility:hidden;overflow:hidden;border:0}
+.pan-h{position:fixed;top:50%;z-index:35;width:16px;height:52px;margin-top:-26px;padding:0;border:1px solid var(--bd);background:#fff;color:var(--warm);font-size:11px;line-height:1;cursor:pointer;opacity:.75;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.pan-h:hover,.pan-h:focus-visible{opacity:1;background:var(--ink);color:#fff;border-color:var(--ink)}
+#panL{left:var(--cl);border-radius:0 6px 6px 0;border-left:0}#panR{right:var(--cr);border-radius:6px 0 0 6px;border-right:0}
+body.mp-dock .pan-h{margin-top:-60px}
+@media(max-width:780px){#top{gap:3px;padding:0 6px}}
+@media(max-width:699px){#aviso{display:flex}}
 .cropper-overlay{--surface:#12151c;--surface2:#1a1e28;--border:#252a38;--accent:#00e5ff;--accent2:#7c4dff;--text:#e8eaf0;--text2:#8892a4;--green:#00e676;--red:#ff5252;--mo:rgba(0,0,0,.82);font-family:system-ui,sans-serif}
 /* CROPPER */
 .cropper-overlay{position:fixed;inset:0;background:var(--mo);z-index:300;display:flex;align-items:center;justify-content:center;padding:12px;opacity:0;pointer-events:none;transition:opacity .2s}
@@ -419,6 +427,7 @@ kbd{font:600 10px/1.4 inherit;border:1px solid var(--bd);border-bottom-width:2px
 </main>
 
 <aside id="insp"></aside>
+<button type="button" class="pan-h" id="panL" aria-label="Ocultar el panel de elementos" title="Ocultar/mostrar el panel izquierdo ( [ )">‹</button><button type="button" class="pan-h" id="panR" aria-label="Ocultar el panel de ajustes" title="Ocultar/mostrar el panel derecho ( ] )">›</button>
 
 <input type="file" id="fileOne" accept="image/*" hidden>
 <input type="file" id="fileMulti" accept="image/*" multiple hidden>
@@ -543,7 +552,7 @@ kbd{font:600 10px/1.4 inherit;border:1px solid var(--bd);border-bottom-width:2px
 <!-- IMAGE ACTION SHEET -->
 <div id="imgActionModal">
 
-<div id="aviso"><div><b style="font-size:18px">El constructor funciona mejor en un ordenador</b><br>Ábrelo en una pantalla más ancha para arrastrar elementos y editar la página.</div></div>
+<div id="aviso"><div><b style="font-size:18px">El constructor funciona mejor en un ordenador</b><br>Ábrelo en una pantalla más ancha, o gira el móvil o la tablet en horizontal, para editar la página.</div></div>
 
 <script>
 let cropperImg=null,cropperTarget=null,cropperCallback=null;
@@ -4321,6 +4330,8 @@ function palAcciones(){ return [
   {n: 'Ajustes del sitio', d: 'Paleta, tipografías, menú', i: 'gear', f: () => select(null)},
   {n: 'Nueva página', d: 'Añadir otra página al sitio', i: 'gear', f: nuevaPagina},
   {n: 'Mapa del sitio', d: 'Ver y crear enlaces entre páginas', i: 'gear', f: () => abrirMapa()},
+  {n: 'Panel izquierdo: ocultar o mostrar', d: 'Más sitio para el lienzo ( [ )', i: 'gear', f: () => panelesAlternar('izq')},
+  {n: 'Panel derecho: ocultar o mostrar', d: 'Más sitio para el lienzo ( ] )', i: 'gear', f: () => panelesAlternar('der')},
   {n: 'Ayuda: recorrido guiado', d: 'Aprende el editor paso a paso (F1)', i: 'gear', f: () => setTimeout(() => iniciarTour(), 60)},
   {n: 'Ayuda: recorrido avanzado', d: 'Skins, mapa, idiomas, SEO y revisión antes de publicar', i: 'gear', f: () => setTimeout(() => iniciarTour('avanzado'), 60)}
 ].concat(S.pags.map((p, i) => ({n: 'Ir a la página: ' + (i ? p.nombre : (S.sitio.nombreInicio || 'Inicio')), d: i === S.act ? 'estás aquí' : 'Editar', i: 'monitor', f: () => irPagina(i)}))); }
@@ -5359,15 +5370,32 @@ function tourMostrar(i){
   });
   $('tourNext').focus({preventScroll: true});
 }
+/* Paneles laterales plegables: [ y ] o las pestañas del borde. Se recuerda la elección. */
+function panelesGuardados(){ try { return {izq: localStorage.getItem('panel_izq') === '1', der: localStorage.getItem('panel_der') === '1'}; } catch (e) { return {izq: false, der: false}; } }
+function aplicarPaneles(izq, der, guardar){
+  document.body.classList.toggle('sin-izq', !!izq); document.body.classList.toggle('sin-der', !!der);
+  const l = $('panL'), r = $('panR');
+  l.textContent = izq ? '›' : '‹'; r.textContent = der ? '‹' : '›';
+  l.setAttribute('aria-label', izq ? 'Mostrar el panel de elementos' : 'Ocultar el panel de elementos'); r.setAttribute('aria-label', der ? 'Mostrar el panel de ajustes' : 'Ocultar el panel de ajustes');
+  l.setAttribute('aria-expanded', String(!izq)); r.setAttribute('aria-expanded', String(!der));
+  if (guardar) { try { localStorage.setItem('panel_izq', izq ? '1' : '0'); localStorage.setItem('panel_der', der ? '1' : '0'); } catch (e) { } }
+  try { window.dispatchEvent(new Event('resize')); } catch (e) { }
+}
+function panelesAlternar(cual){ const b = document.body; aplicarPaneles(cual === 'izq' ? !b.classList.contains('sin-izq') : b.classList.contains('sin-izq'), cual === 'der' ? !b.classList.contains('sin-der') : b.classList.contains('sin-der'), true); }
+$('panL').onclick = () => panelesAlternar('izq'); $('panR').onclick = () => panelesAlternar('der');
+{ const g = panelesGuardados(); aplicarPaneles(g.izq, g.der, false); }
+let panelesTour = null;
 function iniciarTour(modo){
   if ($('tour').classList.contains('on')) return;
   TOUR = modo === 'avanzado' ? PASOS_AVANZADO : PASOS_TOUR;
   $('tourInv').classList.remove('on'); tourPrevFoco = document.activeElement; document.querySelectorAll('.ov.on:not(.dock)').forEach(o => o.classList.remove('on'));
+  panelesTour = {izq: document.body.classList.contains('sin-izq'), der: document.body.classList.contains('sin-der')}; if (panelesTour.izq || panelesTour.der) aplicarPaneles(false, false, false);
   $('tour').classList.add('on'); tourMostrar(0);
 }
 function cerrarTour(){
   if (!$('tour').classList.contains('on')) return;
   $('tour').classList.remove('on'); tourI = -1; cerrarMenusTour(); marcarAyudaVista();
+  if (panelesTour) { aplicarPaneles(panelesTour.izq, panelesTour.der, false); panelesTour = null; }
   try { if (tourPrevFoco && tourPrevFoco.focus) tourPrevFoco.focus({preventScroll: true}); } catch (e) { }
 }
 function marcarAyudaVista(){ try { localStorage.setItem('ayuda_vista', '1'); } catch (e) { } }
@@ -5399,6 +5427,7 @@ document.addEventListener('keydown', ev => {
     ev.stopImmediatePropagation(); ev.preventDefault(); return;
   }
   const t = document.activeElement, escribiendo = t && (/INPUT|TEXTAREA|SELECT/.test(t.tagName) || t.isContentEditable);
+  if ((ev.key === '[' || ev.key === ']') && !escribiendo && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !document.querySelector('.ov.on:not(.dock)') && !$('tour').classList.contains('on')) { ev.preventDefault(); panelesAlternar(ev.key === '[' ? 'izq' : 'der'); return; }
   if (ev.key === 'F1' || (ev.key === '?' && !escribiendo && !ev.ctrlKey && !ev.metaKey)) { ev.preventDefault(); if (!document.querySelector('.ov.on:not(.dock)')) iniciarTour(); }
 }, true);
 document.addEventListener('pointerdown', ev => { if (ev.target.closest && ev.target.closest('#tourVeil')) { ev.preventDefault(); } }, true);

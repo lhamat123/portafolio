@@ -108,3 +108,11 @@ Encontrados y corregidos: (1) el título SEO propio de cada página (`tituloSEO`
 
 Comprobado sin errores: revisión + SEO + idiomas + ambos recorridos + pistas en las 10 plantillas (0 errores de consola), revisión de 24 páginas (~2 s) restaurando la página de partida, sitio vacío, datos corruptos, triple clic en Revisar, y el zip SEO real (cada página lleva su `<title>` propio). Sin probar por falta de red: fuentes reales y el zip con fuentes locales.
 
+## Editor en móvil y tablet
+
+El editor se bloquea con el aviso «funciona mejor en un ordenador» solo por debajo de **700 px** de ancho (antes 860), así que un móvil o una tablet en horizontal sí lo abren. Entre 700 y 820 px los paneles se estrechan (176/224 px). Añadir con un toque, seleccionar y mover con ↑/↓ funcionan sin arrastrar. **Arrastrar y soltar usa HTML5 drag and drop** (`draggable`), que en pantallas táctiles depende del navegador (en iOS/Android no siempre responde), por eso conviene usar los botones. Probado con emulación táctil, no en un dispositivo real.
+
+## Paneles laterales plegables
+
+Las pestañas `‹ ›` del borde (`#panL`, `#panR`), las teclas `[` y `]` o la paleta (Ctrl+K) ocultan el panel de elementos y el de ajustes. Las columnas de la rejilla son variables CSS (`--cl`, `--cr`) y `body.sin-izq` / `body.sin-der` las ponen a 0 (el panel queda `visibility:hidden`, fuera del orden de tabulación). Se guarda en `localStorage` (`panel_izq`, `panel_der`). La guía los muestra mientras dura y luego los devuelve a como estaban. Si añades un panel nuevo, usa estas variables en vez de fijar anchos en `grid-template-columns`.
+
