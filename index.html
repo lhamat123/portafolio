@@ -53,6 +53,10 @@ button{font-family:inherit;cursor:pointer}
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 11px;background:var(--bg);border:1px solid transparent;border-radius:4px;cursor:grab;text-align:center;font-size:11px;line-height:1.25;user-select:none;transition:border-color .15s,background .15s,transform .15s}
 .tile:hover{border-color:var(--ac);background:#fbf7f0;transform:translateY(-1px)}
 .tile:active{cursor:grabbing}
+.tile,.ly-item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.t-ghost{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;background:var(--ink);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:10px 14px;border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.35);opacity:.94;white-space:nowrap}
+body.t-arrastrando,body.t-arrastrando *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+#left,#left .ly-item,#left .tile{touch-action:pan-y}
 .tile .ti{font-size:21px;line-height:1}
 .hint{font-size:11px;color:var(--warm);line-height:1.6;margin:0 2px 10px}
 /* capas */
@@ -373,6 +377,10 @@ kbd{font:600 10px/1.4 inherit;border:1px solid var(--bd);border-bottom-width:2px
 .pub-pasos code,.pub-otras code{background:var(--cream);padding:1px 6px;border-radius:3px;font-size:12px}
 .pub-b{display:inline-block;margin-top:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 16px;font-family:inherit;font-weight:500;font-size:12px;line-height:1;letter-spacing:.04em;border-radius:3px;cursor:pointer;text-decoration:none}.pub-b:hover{background:var(--ac);border-color:var(--ac)}
 .pub-nota{background:var(--cream);border:1px solid var(--bd);border-radius:4px;padding:12px 14px;font-size:12px;line-height:1.55;color:var(--warm)}.pub-nota b{color:var(--ink)}
+.ver-top p{font-size:12.5px;line-height:1.55;margin:0 0 10px}.ver-bt{display:flex;gap:8px;flex-wrap:wrap}.ver-bt button{border:1px solid var(--bd);background:#fff;padding:7px 14px;font:inherit;font-size:12px;border-radius:3px;cursor:pointer}.ver-bt .pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ver-uc{font-size:12px;margin:10px 0 0}.ver-uc.ok{color:#2e6b3a}.ver-uc.av{color:#8a5a00}
+.ver-ul{list-style:none;margin:14px 0 0;padding:0}.ver-ul li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--bd)}.ver-ul b{font-size:13px}.ver-ul small{display:block;color:var(--warm);font-size:11.5px;margin-top:2px}.ver-m{font-style:normal;font-size:10px;background:#efe6d3;border-radius:3px;padding:1px 6px;margin-left:4px}.ver-ul span{display:flex;gap:5px;flex:none}.ver-ul button{border:1px solid var(--bd);background:#fff;padding:5px 10px;font:inherit;font-size:11.5px;border-radius:3px;cursor:pointer}.ver-ul button.dng:hover{background:#f6dcd6;border-color:#b3402a}
+.pub-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.pub-tabs button{border:1px solid var(--bd);background:#fff;padding:6px 12px;font:inherit;font-size:12px;border-radius:14px;cursor:pointer}.pub-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.pub-ul{padding-left:18px}.pub-ul li{margin:4px 0}
 .pub-otras{font-size:12.5px;line-height:1.6;margin:6px 0 0}
 </style>
 </head>
@@ -408,6 +416,7 @@ kbd{font:600 10px/1.4 inherit;border:1px solid var(--bd);border-bottom-width:2px
       <button data-ex="pub"><b>Publicar en internet…</b><small>Te prepara el sitio listo y abre el servicio gratuito para subirlo en un paso</small></button>
       <button data-ex="seo"><b>Exportar para buscadores (SEO)…</b><small>Una página real por cada página e idioma, con sitemap y etiquetas hreflang</small></button>
       <button data-ex="html">Descargar mi sitio (un solo archivo HTML)<small>Lo abres con doble clic o lo subes a cualquier hosting</small></button>
+      <button data-ex="ver"><b>Versiones y copias…</b><small>Vuelve a una versión anterior o guarda una copia con nombre</small></button>
       <button data-ex="json">Descargar datos (.json)<small>Copia de seguridad de todo tu contenido</small></button>
       <button data-ex="import">Importar datos…<small>Un .json de este constructor o de la versión anterior</small></button>
       <hr>
@@ -438,6 +447,7 @@ kbd{font:600 10px/1.4 inherit;border:1px solid var(--bd);border-bottom-width:2px
 <div class="ov" id="ovIdi"><div class="rev idi" role="dialog" aria-label="Idiomas del sitio"><header><h3>Idiomas del sitio</h3><span id="idiSum"></span><button id="idiX" aria-label="Cerrar">&#10005;</button></header><div class="idi-top" id="idiTop"></div><div class="lst" id="idiL"></div></div></div>
 <div class="ov" id="ovSeo"><div class="rev idi" role="dialog" aria-label="SEO y buscadores"><header><h3>SEO y buscadores</h3><span>Para que te encuentren en Google, en cada idioma</span><button id="seoX" aria-label="Cerrar">&#10005;</button></header><div class="lst" id="seoL"></div></div></div>
 <div class="ov" id="ovRev"><div class="rev" role="dialog" aria-label="Revisión antes de publicar"><header><h3>Revisión antes de publicar</h3><span id="revSum"></span><button id="revX" aria-label="Cerrar">✕</button></header><div class="lst" id="revL"></div></div></div>
+<div class="ov" id="ovVer"><div class="rev idi" role="dialog" aria-label="Versiones y copias"><header><h3>Versiones y copias</h3><span id="verSum"></span><button id="verX" aria-label="Cerrar">✕</button></header><div class="lst" id="verL"></div></div></div>
 <datalist id="dlLinks"></datalist>
 <div id="toast"></div>
 <div id="tour" role="presentation"><div id="tourVeil"></div><div id="tourSpot"></div>
@@ -1520,26 +1530,29 @@ body:not(.is-editor) .solo-editor{display:none!important}
 
 /* ── tipografía: escalas y ajustes por componente ── */
 .cmp{--tk:calc(var(--tkg,1)*var(--tkl,1));--ck:calc(var(--ckg,1)*var(--ckl,1))}
-.cmp.ty-w .ttl,.cmp.ty-w .hs-t,.cmp.ty-w .hi-t,.cmp.ty-w .pj-t,.cmp.ty-w .st-num,.cmp.ty-w .sv-t,.cmp.ty-w .ci-q,.cmp.ty-w .ct-val,.cmp.ty-w .lg-txt,.cmp.ty-w .eq-n,.cmp.ty-w .ts-q,.cmp.ty-w .pr-t,.cmp.ty-w .fq summary,.cmp.ty-w .mq-i,.cmp.ty-w .pl{font-weight:var(--tw)!important}
-.cmp.ty-i .ttl,.cmp.ty-i .hs-t,.cmp.ty-i .hi-t,.cmp.ty-i .pj-t,.cmp.ty-i .st-num,.cmp.ty-i .sv-t,.cmp.ty-i .ci-q,.cmp.ty-i .ct-val,.cmp.ty-i .lg-txt,.cmp.ty-i .eq-n,.cmp.ty-i .ts-q,.cmp.ty-i .pr-t,.cmp.ty-i .fq summary,.cmp.ty-i .mq-i,.cmp.ty-i .pl{font-style:var(--ti)!important}
-.cmp.ty-up .ttl,.cmp.ty-up .hs-t,.cmp.ty-up .hi-t,.cmp.ty-up .pj-t,.cmp.ty-up .st-num,.cmp.ty-up .sv-t,.cmp.ty-up .ci-q,.cmp.ty-up .ct-val,.cmp.ty-up .lg-txt,.cmp.ty-up .eq-n,.cmp.ty-up .ts-q,.cmp.ty-up .pr-t,.cmp.ty-up .fq summary,.cmp.ty-up .mq-i,.cmp.ty-up .pl{text-transform:var(--tt)!important}
-.cmp.ty-sp .ttl,.cmp.ty-sp .hs-t,.cmp.ty-sp .hi-t,.cmp.ty-sp .pj-t,.cmp.ty-sp .st-num,.cmp.ty-sp .sv-t,.cmp.ty-sp .ci-q,.cmp.ty-sp .ct-val,.cmp.ty-sp .lg-txt,.cmp.ty-sp .eq-n,.cmp.ty-sp .ts-q,.cmp.ty-sp .pr-t,.cmp.ty-sp .fq summary,.cmp.ty-sp .mq-i,.cmp.ty-sp .pl{letter-spacing:var(--tsp)!important}
-.cmp.ty-lh .ttl,.cmp.ty-lh .hs-t,.cmp.ty-lh .hi-t,.cmp.ty-lh .pj-t,.cmp.ty-lh .st-num,.cmp.ty-lh .sv-t,.cmp.ty-lh .ci-q,.cmp.ty-lh .ct-val,.cmp.ty-lh .lg-txt,.cmp.ty-lh .eq-n,.cmp.ty-lh .ts-q,.cmp.ty-lh .pr-t,.cmp.ty-lh .fq summary,.cmp.ty-lh .mq-i,.cmp.ty-lh .pl{line-height:var(--tlh)!important}
+.cmp.ty-w .ttl,.cmp.ty-w .hs-t,.cmp.ty-w .hi-t,.cmp.ty-w .pj-t,.cmp.ty-w .st-num,.cmp.ty-w .sv-t,.cmp.ty-w .ci-q,.cmp.ty-w .ct-val,.cmp.ty-w .lg-txt,.cmp.ty-w .eq-n,.cmp.ty-w .ts-q,.cmp.ty-w .pr-t,.cmp.ty-w .lt-t,.cmp.ty-w .fq summary,.cmp.ty-w .mq-i,.cmp.ty-w .pl{font-weight:var(--tw)!important}
+.cmp.ty-i .ttl,.cmp.ty-i .hs-t,.cmp.ty-i .hi-t,.cmp.ty-i .pj-t,.cmp.ty-i .st-num,.cmp.ty-i .sv-t,.cmp.ty-i .ci-q,.cmp.ty-i .ct-val,.cmp.ty-i .lg-txt,.cmp.ty-i .eq-n,.cmp.ty-i .ts-q,.cmp.ty-i .pr-t,.cmp.ty-i .lt-t,.cmp.ty-i .fq summary,.cmp.ty-i .mq-i,.cmp.ty-i .pl{font-style:var(--ti)!important}
+.cmp.ty-up .ttl,.cmp.ty-up .hs-t,.cmp.ty-up .hi-t,.cmp.ty-up .pj-t,.cmp.ty-up .st-num,.cmp.ty-up .sv-t,.cmp.ty-up .ci-q,.cmp.ty-up .ct-val,.cmp.ty-up .lg-txt,.cmp.ty-up .eq-n,.cmp.ty-up .ts-q,.cmp.ty-up .pr-t,.cmp.ty-up .lt-t,.cmp.ty-up .fq summary,.cmp.ty-up .mq-i,.cmp.ty-up .pl{text-transform:var(--tt)!important}
+.cmp.ty-sp .ttl,.cmp.ty-sp .hs-t,.cmp.ty-sp .hi-t,.cmp.ty-sp .pj-t,.cmp.ty-sp .st-num,.cmp.ty-sp .sv-t,.cmp.ty-sp .ci-q,.cmp.ty-sp .ct-val,.cmp.ty-sp .lg-txt,.cmp.ty-sp .eq-n,.cmp.ty-sp .ts-q,.cmp.ty-sp .pr-t,.cmp.ty-sp .lt-t,.cmp.ty-sp .fq summary,.cmp.ty-sp .mq-i,.cmp.ty-sp .pl{letter-spacing:var(--tsp)!important}
+.cmp.ty-lh .ttl,.cmp.ty-lh .hs-t,.cmp.ty-lh .hi-t,.cmp.ty-lh .pj-t,.cmp.ty-lh .st-num,.cmp.ty-lh .sv-t,.cmp.ty-lh .ci-q,.cmp.ty-lh .ct-val,.cmp.ty-lh .lg-txt,.cmp.ty-lh .eq-n,.cmp.ty-lh .ts-q,.cmp.ty-lh .pr-t,.cmp.ty-lh .lt-t,.cmp.ty-lh .fq summary,.cmp.ty-lh .mq-i,.cmp.ty-lh .pl{line-height:var(--tlh)!important}
 .cmp.ty-cl .sub,.cmp.ty-cl .hs-s,.cmp.ty-cl .hi-s,.cmp.ty-cl .tx-body,.cmp.ty-cl .im-cap,.cmp.ty-cl .ga-cap,.cmp.ty-cl .cr-cap,.cmp.ty-cl .pj-m,.cmp.ty-cl .st-lab,.cmp.ty-cl .sv-d,.cmp.ty-cl .ct-lab,.cmp.ty-cl .eq-c,.cmp.ty-cl .eq-b,.cmp.ty-cl .ts-a,.cmp.ty-cl .ts-c,.cmp.ty-cl .pr-d,.cmp.ty-cl .fq-r,.cmp.ty-cl .ci-a,.cmp.ty-cl .lbl,.cmp.ty-cl .btn{line-height:var(--clh)!important}
-.cmp.ty-al .in,.cmp.ty-al .ttl,.cmp.ty-al .hs-t,.cmp.ty-al .hi-t,.cmp.ty-al .pj-t,.cmp.ty-al .st-num,.cmp.ty-al .sv-t,.cmp.ty-al .ci-q,.cmp.ty-al .ct-val,.cmp.ty-al .lg-txt,.cmp.ty-al .eq-n,.cmp.ty-al .ts-q,.cmp.ty-al .pr-t,.cmp.ty-al .fq summary,.cmp.ty-al .mq-i,.cmp.ty-al .pl,.cmp.ty-al .sub,.cmp.ty-al .hs-s,.cmp.ty-al .hi-s,.cmp.ty-al .tx-body,.cmp.ty-al .im-cap,.cmp.ty-al .ga-cap,.cmp.ty-al .cr-cap,.cmp.ty-al .pj-m,.cmp.ty-al .st-lab,.cmp.ty-al .sv-d,.cmp.ty-al .ct-lab,.cmp.ty-al .eq-c,.cmp.ty-al .eq-b,.cmp.ty-al .ts-a,.cmp.ty-al .ts-c,.cmp.ty-al .pr-d,.cmp.ty-al .fq-r,.cmp.ty-al .ci-a,.cmp.ty-al .lbl,.cmp.ty-al .btn,.cmp.ty-al .cab{text-align:var(--ta)!important}
-.cmp.ty-tc .ttl,.cmp.ty-tc .hs-t,.cmp.ty-tc .hi-t,.cmp.ty-tc .pj-t,.cmp.ty-tc .st-num,.cmp.ty-tc .sv-t,.cmp.ty-tc .ci-q,.cmp.ty-tc .ct-val,.cmp.ty-tc .lg-txt,.cmp.ty-tc .eq-n,.cmp.ty-tc .ts-q,.cmp.ty-tc .pr-t,.cmp.ty-tc .fq summary,.cmp.ty-tc .mq-i,.cmp.ty-tc .pl{color:var(--tc)!important}
+.cmp.ty-al .in,.cmp.ty-al .ttl,.cmp.ty-al .hs-t,.cmp.ty-al .hi-t,.cmp.ty-al .pj-t,.cmp.ty-al .st-num,.cmp.ty-al .sv-t,.cmp.ty-al .ci-q,.cmp.ty-al .ct-val,.cmp.ty-al .lg-txt,.cmp.ty-al .eq-n,.cmp.ty-al .ts-q,.cmp.ty-al .pr-t,.cmp.ty-al .lt-t,.cmp.ty-al .fq summary,.cmp.ty-al .mq-i,.cmp.ty-al .pl,.cmp.ty-al .sub,.cmp.ty-al .hs-s,.cmp.ty-al .hi-s,.cmp.ty-al .tx-body,.cmp.ty-al .im-cap,.cmp.ty-al .ga-cap,.cmp.ty-al .cr-cap,.cmp.ty-al .pj-m,.cmp.ty-al .st-lab,.cmp.ty-al .sv-d,.cmp.ty-al .ct-lab,.cmp.ty-al .eq-c,.cmp.ty-al .eq-b,.cmp.ty-al .ts-a,.cmp.ty-al .ts-c,.cmp.ty-al .pr-d,.cmp.ty-al .fq-r,.cmp.ty-al .ci-a,.cmp.ty-al .lbl,.cmp.ty-al .btn,.cmp.ty-al .cab{text-align:var(--ta)!important}
+.cmp.ty-tc .ttl,.cmp.ty-tc .hs-t,.cmp.ty-tc .hi-t,.cmp.ty-tc .pj-t,.cmp.ty-tc .st-num,.cmp.ty-tc .sv-t,.cmp.ty-tc .ci-q,.cmp.ty-tc .ct-val,.cmp.ty-tc .lg-txt,.cmp.ty-tc .eq-n,.cmp.ty-tc .ts-q,.cmp.ty-tc .pr-t,.cmp.ty-tc .lt-t,.cmp.ty-tc .fq summary,.cmp.ty-tc .mq-i,.cmp.ty-tc .pl{color:var(--tc)!important}
 .cmp.ty-cc .sub,.cmp.ty-cc .hs-s,.cmp.ty-cc .hi-s,.cmp.ty-cc .tx-body,.cmp.ty-cc .im-cap,.cmp.ty-cc .ga-cap,.cmp.ty-cc .cr-cap,.cmp.ty-cc .pj-m,.cmp.ty-cc .st-lab,.cmp.ty-cc .sv-d,.cmp.ty-cc .ct-lab,.cmp.ty-cc .eq-c,.cmp.ty-cc .eq-b,.cmp.ty-cc .ts-a,.cmp.ty-cc .ts-c,.cmp.ty-cc .pr-d,.cmp.ty-cc .fq-r,.cmp.ty-cc .ci-a,.cmp.ty-cc .lbl,.cmp.ty-cc .btn{color:var(--cc)!important}
 
 /* ═══ Suelo de calidad (criterios de impeccable / taste / Emil) ═══ */
 :root{--ease-out:cubic-bezier(.23,1,.32,1)}
 /* tipografía compuesta: equilibrio de líneas, sin huérfanas, cifras tabulares, sin guionado en títulos */
-.site-wrap :is(.ttl,.hi-t,.hs-t,.pj-t,.sv-t,.pr-t,.ci-q,.ts-q,.pl){text-wrap:balance;hyphens:none;font-kerning:normal}
-.site-wrap :is(.tx-body p,.sub,.hi-s,.sv-d,.pr-d,.eq-b,.fq-r){text-wrap:pretty}
+.site-wrap :is(.ttl,.hi-t,.hs-t,.pj-t,.sv-t,.pr-t,.lt-t,.ci-q,.ts-q,.pl){text-wrap:balance;hyphens:none;font-kerning:normal}
+.site-wrap :is(.tx-body p,.sub,.hi-s,.sv-d,.pr-d,.lt-d,.eq-b,.fq-r){text-wrap:pretty}
 .site-wrap :is(.st-num,.pj-m,.ct-val,.ts-a){font-variant-numeric:tabular-nums lining-nums}
 .site-wrap{text-rendering:optimizeLegibility}
 .site-wrap .tx-body a,.site-wrap .fq-r a{text-underline-offset:.18em;text-decoration-thickness:.07em}
 /* superficies del navegador que también pertenecen al diseño */
 .site-wrap ::selection{background:var(--acento);color:var(--cream)}
+.s-main{display:block}.s-main:focus{outline:none}
+.s-skip{position:fixed;top:8px;left:8px;z-index:10000;padding:10px 16px;background:#fff;color:#111;font:600 14px/1.2 system-ui,sans-serif;text-decoration:none;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.35);transform:translateY(-200%)}
+.s-skip:focus{transform:none;outline:2px solid var(--acento,#b8741a);outline-offset:2px}
 .site-wrap :is(a,button,summary,input,[tabindex]):focus-visible{outline:2px solid var(--acento);outline-offset:3px;border-radius:2px}
 .cmp.dk :is(a,button,summary):focus-visible{outline-color:var(--light-warm)}
 /* respuesta táctil: el botón confirma que te oyó */
@@ -1759,6 +1772,47 @@ body,.site-wrap{transition:background-color .35s,color .35s}
 @keyframes fmIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .fm-aviso{margin:0 auto 22px;max-width:560px;font-size:12px;line-height:1.5;padding:10px 14px;border:1px dashed #d4574a;color:#d4574a;border-radius:3px;text-align:center}.fm-aviso.ok{border-color:var(--line);color:var(--fg2)}
 @media (max-width:620px){.fm-grid{grid-template-columns:1fr}.fm-act .btn{width:100%;text-align:center}}
+
+/* ═══ Forma del skin: esquinas y densidad ═══ */
+.site-wrap.esq-suave{--rad:8px}.site-wrap.esq-redonda{--rad:22px}
+:is(.esq-suave,.esq-redonda) :is(.lt-card,.lt-img,.pj-card,.pj-img,.pj-ov,.im-el,.ga-img,.cr-box,.ti-img-el,.vd-box,.eq-foto,.ba,.en-img,.bl-img,.bl-art-img,.mu-fr,.fm-ok,.fm-aviso,.st-item,.pk-card,.tm-card,.fq-item,.en-card,.bl-card){border-radius:var(--rad)}
+:is(.esq-suave,.esq-redonda) .btn{border-radius:calc(var(--rad)*.75)}
+.esq-redonda .btn{border-radius:999px}
+:is(.esq-suave,.esq-redonda) .fm-f :is(input,select,textarea){border-radius:calc(var(--rad)*.6)}
+:is(.esq-suave,.esq-redonda) .sv-grid{border-radius:var(--rad);overflow:hidden}
+:is(.esq-suave,.esq-redonda) .ga-tabs button{border-radius:999px}
+.site-wrap.den-compacta .py1{--py:28px}.site-wrap.den-compacta .py2{--py:60px}.site-wrap.den-compacta .py3{--py:96px}
+.site-wrap.den-amplia .py1{--py:72px}.site-wrap.den-amplia .py2{--py:140px}.site-wrap.den-amplia .py3{--py:210px}
+@media(max-width:720px){
+  .site-wrap.den-compacta .py2{--py:44px}.site-wrap.den-compacta .py3{--py:64px}
+  .site-wrap.den-amplia .py2{--py:84px}.site-wrap.den-amplia .py3{--py:120px}
+}
+
+/* ═══ Línea de tiempo ═══ (móvil y «lista»: una columna con la línea a la izquierda; «alterna» en pantallas anchas: zigzag) */
+.lt{list-style:none;margin:0 auto;padding:0;position:relative;max-width:1000px}
+.lt::before{content:'';position:absolute;top:10px;bottom:10px;left:13px;width:2px;background:var(--line)}
+.lt-it{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);padding-bottom:32px}
+.lt-it:last-child{padding-bottom:0}
+.lt-dot{grid-column:1;grid-row:1;justify-self:center;width:16px;height:16px;margin-top:22px;border-radius:50%;border:3px solid var(--lbl);background:var(--lbl);position:relative;z-index:1;box-sizing:border-box}
+.lt-curso .lt-dot{box-shadow:0 0 0 6px color-mix(in srgb,var(--lbl) 22%,transparent)}
+.lt-proximo .lt-dot{background:var(--bg)}
+.lt-card{grid-column:2;grid-row:1;border:1px solid var(--line);padding:20px 22px;background:color-mix(in srgb,var(--fg) 4%,transparent);min-width:0;margin-left:10px}
+.lt-proximo .lt-card{border-style:dashed}
+.lt-et{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--lbl)}
+.lt-tag{font-style:normal;border:1px solid var(--line);border-radius:999px;padding:2px 9px;letter-spacing:.12em}
+.lt-img{width:100%;aspect-ratio:16/10;background-size:cover;background-position:center;margin-top:14px;border-radius:2px}
+.lt-t{font-family:var(--f-titulo);font-size:calc(24px*var(--tk,1));font-weight:400;color:var(--fg);margin:8px 0 8px;line-height:1.2}
+.lt-d{font-size:calc(13.5px*var(--ck,1));line-height:1.75;color:var(--fg2);margin:0}
+.lt-m{display:inline-block;margin-top:14px;font-family:var(--f-titulo);font-size:calc(28px*var(--tk,1));line-height:1;color:var(--lbl)}
+@media(min-width:761px){
+  .lt-alt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:64px}
+  .lt-alt::before{left:50%;margin-left:-1px}
+  .lt-alt .lt-it{display:block;padding-bottom:36px}
+  .lt-alt .lt-it:nth-child(even){margin-top:84px}
+  .lt-alt .lt-card{margin-left:0;padding:22px 26px}
+  .lt-alt .lt-dot{position:absolute;top:22px;right:-40px;margin:0}
+  .lt-alt .lt-it:nth-child(even) .lt-dot{right:auto;left:-40px}
+}
 </script>
 <script id="src-runtime">/* ═══ MOTOR DEL SITIO ═══
    Registro de componentes (campos editables + valores por defecto + cómo se dibuja),
@@ -1855,41 +1909,85 @@ const PAREJAS = {
    Cada skin define TODAS las claves de `ajustes`, así que pasar de uno a otro no deja restos del anterior.
    Para crear uno nuevo: (1) paleta en PALETAS si hace falta, (2) entrada aquí con fuentes de FUENTES_LISTA
    (así no hay que tocar FONTS_URL), (3) nada más: aparece solo en el selector de Ajustes del sitio. */
-const SKIN_CLAVES = ['grano', 'titulosApretados', 'sinEtiquetas', 'sinNumeros', 'escalaTit', 'escalaTxt', 'cortina', 'progreso', 'fxGlobal', 'modoOscuro', 'btnFx'];
+const SKIN_CLAVES = ['grano', 'titulosApretados', 'sinEtiquetas', 'sinNumeros', 'escalaTit', 'escalaTxt', 'cortina', 'progreso', 'fxGlobal', 'modoOscuro', 'btnFx', 'esquinas', 'densidad'];
+const O_ESQUINAS = [['recta', 'Rectas (esquinas vivas)'], ['suave', 'Suaves'], ['redonda', 'Muy redondeadas']];
+const O_DENSIDAD = [['normal', 'Normal'], ['compacta', 'Compacta (menos aire entre secciones)'], ['amplia', 'Amplia (más aire)']];
 const SKINS = {
   medianoche: {
     n: 'Medianoche · tecnología nocturna', d: 'Empieza en oscuro, azul eléctrico, tipografía técnica y títulos compactos.',
     paleta: 'medianoche', fuente: 'grotesk', fuenteTxt: 'inter',
-    ajustes: { grano: false, titulosApretados: true, sinEtiquetas: false, sinNumeros: false, escalaTit: 100, escalaTxt: 100, cortina: false, progreso: true, fxGlobal: 'ninguno', modoOscuro: 'oscuro', btnFx: 'brillo' }
+    ajustes: { grano: false, titulosApretados: true, sinEtiquetas: false, sinNumeros: false, escalaTit: 100, escalaTxt: 100, cortina: false, progreso: true, fxGlobal: 'ninguno', modoOscuro: 'oscuro', btnFx: 'brillo', esquinas: 'suave', densidad: 'compacta' }
   },
   revista: {
     n: 'Revista · papel y tinta', d: 'Serif de alto contraste sobre papel, rojo tinta, títulos grandes y grano de impresión.',
     paleta: 'papel', fuente: 'bodoni', fuenteTxt: 'lora',
-    ajustes: { grano: true, titulosApretados: true, sinEtiquetas: false, sinNumeros: false, escalaTit: 112, escalaTxt: 100, cortina: false, progreso: false, fxGlobal: 'ninguno', modoOscuro: 'no', btnFx: 'relleno' }
+    ajustes: { grano: true, titulosApretados: true, sinEtiquetas: false, sinNumeros: false, escalaTit: 112, escalaTxt: 100, cortina: false, progreso: false, fxGlobal: 'ninguno', modoOscuro: 'no', btnFx: 'relleno', esquinas: 'recta', densidad: 'amplia' }
   },
   terracota: {
     n: 'Terracota · cálido y humano', d: 'Tonos de barro y arena, serif amable con sans redondeada, sin numeración y entrada en cortina.',
     paleta: 'terracota', fuente: 'fraunces', fuenteTxt: 'jost',
-    ajustes: { grano: true, titulosApretados: false, sinEtiquetas: false, sinNumeros: true, escalaTit: 100, escalaTxt: 105, cortina: true, progreso: false, fxGlobal: 'ninguno', modoOscuro: 'no', btnFx: 'flecha' }
+    ajustes: { grano: true, titulosApretados: false, sinEtiquetas: false, sinNumeros: true, escalaTit: 100, escalaTxt: 105, cortina: true, progreso: false, fxGlobal: 'ninguno', modoOscuro: 'no', btnFx: 'flecha', esquinas: 'redonda', densidad: 'normal' }
   },
   brutalista: {
     n: 'Brutalista · hormigón', d: 'Gris cemento y naranja de obra, titulares enormes en Anton, sin adornos ni grano.',
     paleta: 'hormigon', fuente: 'anton', fuenteTxt: 'worksans',
-    ajustes: { grano: false, titulosApretados: true, sinEtiquetas: false, sinNumeros: false, escalaTit: 118, escalaTxt: 100, cortina: false, progreso: true, fxGlobal: 'ninguno', modoOscuro: 'no', btnFx: 'relleno' }
+    ajustes: { grano: false, titulosApretados: true, sinEtiquetas: false, sinNumeros: false, escalaTit: 118, escalaTxt: 100, cortina: false, progreso: true, fxGlobal: 'ninguno', modoOscuro: 'no', btnFx: 'relleno', esquinas: 'recta', densidad: 'compacta' }
   },
   lujo: {
     n: 'Lujo oscuro · carbón y dorado', d: 'Empieza en oscuro, dorado antiguo, capitales romanas Cinzel con Raleway y entrada en cortina.',
     paleta: 'dorado', fuente: 'cinzel', fuenteTxt: 'raleway',
-    ajustes: { grano: true, titulosApretados: false, sinEtiquetas: false, sinNumeros: false, escalaTit: 96, escalaTxt: 100, cortina: true, progreso: true, fxGlobal: 'ninguno', modoOscuro: 'oscuro', btnFx: 'espaciado' }
+    ajustes: { grano: true, titulosApretados: false, sinEtiquetas: false, sinNumeros: false, escalaTit: 96, escalaTxt: 100, cortina: true, progreso: true, fxGlobal: 'ninguno', modoOscuro: 'oscuro', btnFx: 'espaciado', esquinas: 'recta', densidad: 'amplia' }
   }
 };
 /* Aplica un skin a los ajustes del sitio (modifica `sitio`). Devuelve true si el skin existe. */
+function skinDe(sitio, clave) {
+  if (SKINS[clave]) return SKINS[clave];
+  const m = sitio && _esObj(sitio.misSkins) && Object.prototype.hasOwnProperty.call(sitio.misSkins, clave) ? sitio.misSkins[clave] : null;
+  return m || null;
+}
 function aplicarSkin(sitio, clave) {
-  const k = SKINS[clave]; if (!k || !sitio) return false;
-  sitio.skin = clave; sitio.paleta = k.paleta; sitio.acento = PALETAS[k.paleta].acento;
+  const k = skinDe(sitio, clave); if (!k || !sitio) return false;
+  sitio.skin = clave; sitio.paleta = k.paleta; sitio.acento = k.acento || PALETAS[k.paleta].acento;
   sitio.fuente = k.fuente; sitio.fuenteTxt = k.fuenteTxt; sitio.pareja = '';
   SKIN_CLAVES.forEach(c => { sitio[c] = k.ajustes[c]; });
   return true;
+}
+/* «Mis skins»: guarda el aspecto actual del sitio con un nombre. Viaja dentro de los datos del proyecto (sitio.misSkins). Devuelve la clave. */
+function guardarMiSkin(sitio, nombre) {
+  if (!sitio) return '';
+  if (!_esObj(sitio.misSkins)) sitio.misSkins = {};
+  nombre = String(nombre || '').trim().slice(0, 40) || 'Mi skin';
+  const usados = Object.keys(sitio.misSkins); let n = 1, id;
+  do { id = 'mi-' + (slug(nombre).slice(0, 24) || 'skin') + (n > 1 ? '-' + n : ''); n++; } while (usados.includes(id) || SKINS[id]);
+  if (usados.length >= 12) return '';
+  const a = {}; SKIN_CLAVES.forEach(c => { a[c] = sitio[c]; });
+  sitio.misSkins[id] = { n: nombre, d: 'Skin propio', paleta: sitio.paleta, acento: sitio.acento, fuente: sitio.fuente, fuenteTxt: sitio.fuenteTxt || '', ajustes: a };
+  sitio.skin = id;
+  return id;
+}
+function borrarMiSkin(sitio, clave) {
+  if (!sitio || !_esObj(sitio.misSkins) || !sitio.misSkins[clave]) return false;
+  delete sitio.misSkins[clave]; if (sitio.skin === clave) sitio.skin = '';
+  return true;
+}
+/* sanea los skins propios de un archivo (pueden venir de otra versión o estar manipulados) */
+function sanearMisSkins(ms) {
+  const out = {}; if (!_esObj(ms)) return out;
+  const val = { grano: 'b', titulosApretados: 'b', sinEtiquetas: 'b', sinNumeros: 'b', cortina: 'b', progreso: 'b' };
+  Object.keys(ms).slice(0, 12).forEach(id => {
+    const k = ms[id]; if (!/^mi-[a-z0-9-]{1,30}$/.test(id) || SKINS[id] || !_esObj(k) || !PALETAS[k.paleta] || !FUENTES[k.fuente]) return;
+    const a = _esObj(k.ajustes) ? k.ajustes : {}, o = {};
+    SKIN_CLAVES.forEach(c => { o[c] = a[c]; });
+    Object.keys(val).forEach(c => { o[c] = !!o[c]; });
+    o.escalaTit = Math.min(220, Math.max(50, Number(o.escalaTit) || 100)); o.escalaTxt = Math.min(220, Math.max(70, Number(o.escalaTxt) || 100));
+    if (!O_FX.some(x => x[0] === o.fxGlobal)) o.fxGlobal = 'ninguno';
+    if (!['no', 'boton', 'auto', 'oscuro'].includes(o.modoOscuro)) o.modoOscuro = 'no';
+    if (!['espaciado', 'relleno', 'flecha', 'brillo', 'elevar', 'pulso'].includes(o.btnFx)) o.btnFx = 'espaciado';
+    if (!O_ESQUINAS.some(x => x[0] === o.esquinas)) o.esquinas = 'recta';
+    if (!O_DENSIDAD.some(x => x[0] === o.densidad)) o.densidad = 'normal';
+    out[id] = { n: String(k.n == null ? 'Mi skin' : k.n).slice(0, 40), d: 'Skin propio', paleta: k.paleta, acento: /^#[0-9a-fA-F]{6}$/.test(k.acento) ? k.acento : PALETAS[k.paleta].acento, fuente: k.fuente, fuenteTxt: FUENTES[k.fuenteTxt] ? k.fuenteTxt : '', ajustes: o };
+  });
+  return out;
 }
 let SITIO_ACT = null;
 const GRAD = ['linear-gradient(135deg,#2c2820,#6b5a47)','linear-gradient(160deg,#1e2428,#3d5060)','linear-gradient(120deg,#2a2118,#554330)','linear-gradient(145deg,#1a1f1c,#3d5045)','linear-gradient(135deg,#38281e,#553d2d)','linear-gradient(135deg,#28283a,#3d3d5c)','linear-gradient(135deg,#203028,#2e4538)'];
@@ -2245,11 +2343,12 @@ def('blog', {
     const cards = l.map(({ s, t }) => {
       const hayTexto = !!(s.texto || '').trim(), abre = hayTexto || !!(s.enlace || '').trim(), href = (s.enlace || '').trim() ? safe(s.enlace) : '';
       const fut = t != null && t > hoy;
-      return `<article class="bl-card${abre ? ' bl-abre' : ''}"${abre ? ` data-bl="1" role="button" tabindex="0" aria-label="Leer: ${esc(s.titulo || '')}"` : ''}${href ? ` data-href="${esc(href)}"` : ''}${abre && !hayTexto && href && href !== '#' ? ' data-solo="1"' : ''}>`
+      const et = abre ? 'div' : 'article';   // role="button" no está permitido en <article>
+      return `<${et} class="bl-card${abre ? ' bl-abre' : ''}"${abre ? ` data-bl="1" role="button" tabindex="0" aria-label="Leer: ${esc(s.titulo || '')}"` : ''}${href ? ` data-href="${esc(href)}"` : ''}${abre && !hayTexto && href && href !== '#' ? ' data-solo="1"' : ''}>`
         + (U(s.imagen) ? `<div class="bl-img ${p.formato || 'r169'}" style="${esc(bgImg(s.imagen, 'background-color:#d8d0c2'))}"></div>` : '')
         + `<div class="bl-meta">${s.categoria ? `<span class="bl-cat">${esc(s.categoria)}</span>` : ''}${t != null ? `<time datetime="${esc(String(s.fecha).slice(0, 10))}">${esc(_fechaTxt(s.fecha))}</time>` : ''}${fut && x.ed ? '<span class="bl-prog">Programada</span>' : ''}</div>`
         + `<h3 class="bl-t">${esc(s.titulo || '')}</h3>${s.resumen ? `<p class="bl-r">${esc(s.resumen)}</p>` : ''}${abre ? '<span class="bl-go">Leer →</span>' : ''}`
-        + `<template class="bl-full">${(s.texto || '').trim() ? parr(s.texto) : ''}</template></article>`;
+        + `<template class="bl-full">${(s.texto || '').trim() ? parr(s.texto) : ''}</template></${et}>`;
     }).join('');
     return cab(p) + `<div class="bl-grid bl-c${cols}">${cards}</div>`;
   }
@@ -2360,6 +2459,25 @@ def('proceso', {
   p: () => ({ etiqueta: '— Método', titulo: 'Cómo\n*trabajamos*', alin: 'i', items: [{ titulo: 'Escuchar', descripcion: 'Entendemos el lugar, tus necesidades y tu presupuesto.' }, { titulo: 'Proyectar', descripcion: 'Anteproyecto, ajustes y documentación completa.' }, { titulo: 'Construir', descripcion: 'Dirección de obra y control de calidad.' }, { titulo: 'Entregar', descripcion: 'Cierre, ajustes finales y acompañamiento.' }], columnas: '4' }),
   campos: [...cabF(), F.list('items', 'Pasos', 'Paso', () => ({ titulo: 'Nuevo paso', descripcion: '' }), it => it.titulo, [F.txt('titulo', 'Título'), F.area('descripcion', 'Descripción', { rows: 3 })]), F.sel('columnas', 'Columnas', OP.cols24)],
   render: p => cab(p) + `<div class="pr-grid" style="--cols:${Number(p.columnas) || 4}">${(p.items || []).map(s => `<div class="pr-item"><h3 class="pr-t">${esc(s.titulo)}</h3><p class="pr-d">${esc(s.descripcion)}</p></div>`).join('')}</div>`
+});
+def('linea_tiempo', {
+  n: 'Línea de tiempo', i: '🕰', c: 'Portafolio', d: 'Etapas en orden con fecha, texto, foto y una cifra de avance (ideal para evolución, historia o procesos largos)',
+  p: () => ({ etiqueta: '— Evolución', titulo: 'Paso a paso,\n*mes a mes*', alin: 'c', estilo: 'alterna', items: [
+    { etapa: 'Semana 0', titulo: 'Punto de partida', descripcion: 'Cómo estaba al empezar: estado, largo y objetivos.', imagen: '', medida: '', estado: 'hecho' },
+    { etapa: 'Mes 1', titulo: 'Primer ajuste', descripcion: 'Qué hice y qué cambió.', imagen: '', medida: '+1 cm', estado: 'hecho' },
+    { etapa: 'Mes 3', titulo: 'Etapa en marcha', descripcion: 'Lo que estoy haciendo ahora.', imagen: '', medida: '', estado: 'curso' },
+    { etapa: 'Mes 6', titulo: 'Próximo objetivo', descripcion: 'Lo que quiero conseguir después.', imagen: '', medida: '', estado: 'proximo' }] }),
+  campos: [...cabF(),
+    F.list('items', 'Etapas (en el orden en que las escribes)', 'Etapa', () => ({ etapa: 'Mes', titulo: 'Nueva etapa', descripcion: '', imagen: '', medida: '', estado: 'hecho' }), it => (it.etapa ? it.etapa + ' · ' : '') + (it.titulo || 'Etapa'),
+      [F.txt('etapa', 'Fecha o etapa', { ph: 'Ej: Mes 3, Marzo 2026' }), F.txt('titulo', 'Título'), F.area('descripcion', 'Qué pasó', { rows: 3 }), F.img('imagen', 'Foto (opcional)'), F.txt('medida', 'Cifra destacada (opcional)', { ph: 'Ej: +2,5 cm' }), F.sel('estado', 'Estado', [['hecho', 'Hecho'], ['curso', 'En curso'], ['proximo', 'Próximo']])]),
+    F.sel('estilo', 'Disposición', [['alterna', 'Alternada a los lados de una línea central'], ['lista', 'Lista a un lado']])],
+  render: p => cab(p) + `<ol class="lt ${p.estilo === 'lista' ? 'lt-lista' : 'lt-alt'}">${(p.items || []).map((s, i) => {
+    const e = ['curso', 'proximo'].includes(s.estado) ? s.estado : 'hecho', tag = { curso: 'En curso', proximo: 'Próximo' }[e];
+    return `<li class="lt-it lt-${e}"><span class="lt-dot" aria-hidden="true"></span><div class="lt-card">`
+      + `<div class="lt-et">${s.etapa ? `<span>${esc(s.etapa)}</span>` : ''}${tag ? `<em class="lt-tag">${tag}</em>` : ''}</div>`
+      + (U(s.imagen) ? `<div class="lt-img" style="${esc(bgImg(s.imagen, 'background:' + GRAD[i % GRAD.length]))}"></div>` : '')
+      + `<h3 class="lt-t">${esc(s.titulo || '')}</h3>${s.descripcion ? `<p class="lt-d">${esc(s.descripcion)}</p>` : ''}${s.medida ? `<span class="lt-m">${esc(s.medida)}</span>` : ''}</div></li>`;
+  }).join('')}</ol>`
 });
 def('testimonios', {
   n: 'Testimonios', i: '💬', c: 'Portafolio', d: 'Opiniones de clientes', e: { fondo: 'blanco' },
@@ -2617,7 +2735,7 @@ def('html', {
 const CATS = ['Portadas', 'Texto', 'Imágenes y vídeo', 'Música y eventos', 'Animación', 'Portafolio', 'Enlaces y archivos', 'Contacto', 'Diseño'];
 
 /* ═══ DATOS ═══ */
-const SITIO_DEF = { nombre: 'Mi portafolio', nombreInicio: 'Inicio', navSecciones: false, titulo: '', pie: '', verPie: true, nav: 'auto', acento: '#8b7355', fuente: 'cormorant', fuenteTxt: '', paleta: 'calido', pareja: '', skin: '', sinEtiquetas: false, sinNumeros: false, grano: true, titulosApretados: false, escalaTit: 100, escalaTxt: 100, cortina: false, progreso: false, btnFx: 'espaciado', modoOscuro: 'no', idiomaBase: 'es', idiomas: [], traducciones: {} };
+const SITIO_DEF = { nombre: 'Mi portafolio', nombreInicio: 'Inicio', navSecciones: false, titulo: '', pie: '', verPie: true, nav: 'auto', acento: '#8b7355', fuente: 'cormorant', fuenteTxt: '', paleta: 'calido', pareja: '', skin: '', sinEtiquetas: false, sinNumeros: false, grano: true, titulosApretados: false, escalaTit: 100, escalaTxt: 100, cortina: false, progreso: false, btnFx: 'espaciado', esquinas: 'recta', densidad: 'normal', misSkins: {}, modoOscuro: 'no', idiomaBase: 'es', idiomas: [], traducciones: {} };
 
 function nuevoComp(tipo, pp, ee) {
   const D = DEFS[tipo];
@@ -2649,7 +2767,10 @@ function normalizar(d) {
   ['nombre', 'titulo', 'pie', 'nombreInicio', 'descripcion', 'url', 'googleVerif', 'bingVerif', 'redirecciones', 'tituloSEO'].forEach(k => { const v = d.sitio[k]; if (v != null && typeof v !== 'string') d.sitio[k] = typeof v === 'number' ? String(v) : ''; });
   d.sitio.tituloSEO = String(d.sitio.tituloSEO || '').slice(0, 120);
   if (!_langOk(d.sitio.idiomaBase)) d.sitio.idiomaBase = 'es';
-  if (!SKINS[d.sitio.skin]) d.sitio.skin = '';          // skin desconocido (archivo de otra versión) = personalizado
+  d.sitio.misSkins = sanearMisSkins(d.sitio.misSkins);
+  if (!O_ESQUINAS.some(x => x[0] === d.sitio.esquinas)) d.sitio.esquinas = 'recta';
+  if (!O_DENSIDAD.some(x => x[0] === d.sitio.densidad)) d.sitio.densidad = 'normal';
+  if (!SKINS[d.sitio.skin] && !d.sitio.misSkins[d.sitio.skin]) d.sitio.skin = '';          // skin desconocido (archivo de otra versión) = personalizado
   d.sitio.idiomas = Array.isArray(d.sitio.idiomas) ? d.sitio.idiomas.filter(_langOk) : [];
   if (!_esObj(d.sitio.traducciones)) d.sitio.traducciones = {};
   Object.keys(d.sitio.traducciones).forEach(k => { if (!_langOk(k) || !_esObj(d.sitio.traducciones[k])) delete d.sitio.traducciones[k]; });
@@ -2917,6 +3038,236 @@ const PLANTILLAS = {
       return normalizar({ sitio, componentes: c });
     }
   },
+  capilar: {
+    n: 'Diario y perfil capilar', d: 'Perfil del cabello, línea de tiempo de avances, antes/después, diario, peinados y rutina de cuidados (5 páginas)',
+    make() {
+      const cab = (t, sub) => nuevoComp('hero_imagen', { titulo: t, subtitulo: sub, botonTexto: '', altura: 'media', oscurecer: 50 });
+      const fotos = (g, pies) => pies.map(pie => ({ imagen: '', pie, grupo: g }));
+      /* ── INICIO ── */
+      const home = [
+        nuevoComp('hero_imagen', { titulo: 'Mi cabello,\n*paso a paso*', subtitulo: 'Diario de tratamiento, peinados y evolución. Todo lo que hago, lo que funciona y cómo cambia mes a mes.', botonTexto: 'Ver mi evolución', botonEnlace: '#/evolucion', altura: 'alta', oscurecer: 45 }),
+        nuevoComp('marquesina', { items: [{ texto: 'Hidratación' }, { texto: 'Nutrición' }, { texto: 'Reparación' }, { texto: 'Protección' }, { texto: 'Crecimiento' }, { texto: 'Peinados' }] }),
+        nuevoComp('estadisticas', { items: [{ numero: '9', etiqueta: 'Meses de seguimiento' }, { numero: '11', etiqueta: 'Centímetros de largo ganados' }, { numero: '70%', etiqueta: 'Menos puntas abiertas' }, { numero: '3', etiqueta: 'Lavados por semana' }], columnas: '4' }),
+        nuevoComp('servicios', { etiqueta: '— Ficha', titulo: 'Mi perfil\n*capilar*', columnas: '3', numerar: false, items: [
+          { titulo: 'Tipo de cabello', descripcion: 'Ondulado 2B, grosor medio y densidad alta. Cambia estos datos por los tuyos.' },
+          { titulo: 'Porosidad', descripcion: 'Media-alta: absorbe rápido y se reseca rápido. Prueba del vaso hecha en marzo.' },
+          { titulo: 'Cuero cabelludo', descripcion: 'Mixto: la raíz se engrasa en 48 horas y los largos están secos.' },
+          { titulo: 'Historial químico', descripcion: 'Mechas hace dos años. Sin alisados. Última decoloración: anótala aquí.' },
+          { titulo: 'Sensibilidades', descripcion: 'Evito perfumes fuertes y sulfatos agresivos. Anota alergias y reacciones.' },
+          { titulo: 'Objetivo', descripcion: 'Recuperar brillo y elasticidad y llegar a media espalda cortando lo mínimo.' }] }, { fondo: 'arena' }),
+        nuevoComp('texto_imagen', { lado: 'd', formato: 'r34', etiqueta: '— Punto de partida', titulo: 'Por qué empecé\neste *diario*', texto: 'Cuéntalo con tus palabras: cómo estaba tu cabello, qué te molestaba (sequedad, caída, frizz, puntas abiertas, falta de crecimiento) y qué esperas conseguir.\n\nAnotarlo todo, con fotos y fechas, es lo que permite saber de verdad qué productos y hábitos funcionan y cuáles no.', botonTexto: 'Ver la línea de tiempo', botonEnlace: '#/evolucion' }),
+        nuevoComp('antes_despues', { etAntes: 'Mes 0', etDespues: 'Mes 9', formato: 'r43' }),
+        nuevoComp('blog', { etiqueta: '— Diario', titulo: 'Últimas\n*notas*', columnas: '3', cuantas: '3', items: [
+          { titulo: 'Primera mascarilla de proteínas', fecha: '2026-11-18', categoria: 'Reparación', imagen: '', resumen: 'Notas sobre cómo respondió el cabello a la primera sesión de proteínas.', texto: 'Producto usado, tiempo de pose y resultado al secar.\n\nSensación: más cuerpo y menos elasticidad excesiva. Repetir en cuatro semanas, no antes.' },
+          { titulo: 'Corte de puntas: 1 cm', fecha: '2026-10-05', categoria: 'Corte', imagen: '', resumen: 'Solo lo imprescindible, para conservar el largo ganado.', texto: 'Cuánto se cortó, quién lo hizo y cómo estaban las puntas antes del corte.' },
+          { titulo: 'Semana sin calor', fecha: '2026-09-12', categoria: 'Peinados', imagen: '', resumen: 'Siete días sin plancha ni secador.', texto: 'Qué peinados usé, cuánto tiempo me llevó cada uno y qué diferencia noté en el frizz.' }] }),
+        nuevoComp('boton', { texto: 'Ver todo el diario', enlace: '#/evolucion' })
+      ];
+      /* ── EVOLUCIÓN ── */
+      const evo = [
+        cab('Evolución\n*mes a mes*', 'Fotos, medidas y notas de cada etapa del tratamiento.'),
+        nuevoComp('linea_tiempo', { etiqueta: '— Línea de tiempo', titulo: 'Del punto de partida\n*al objetivo*', alin: 'c', estilo: 'alterna', items: [
+          { etapa: 'Semana 0', titulo: 'Punto de partida', descripcion: 'Cabello seco y quebradizo, puntas abiertas y un largo estancado. Primeras fotos y medidas.', imagen: '', medida: '0 cm', estado: 'hecho' },
+          { etapa: 'Mes 1', titulo: 'Limpieza y reinicio', descripcion: 'Champú suave, adiós a la plancha diaria y primera hidratación semanal. Se acabaron los nudos al peinar.', imagen: '', medida: '+1 cm', estado: 'hecho' },
+          { etapa: 'Mes 2', titulo: 'Corte de puntas', descripcion: 'Se eliminan 2 cm de puntas dañadas para frenar la rotura y dejar una base sana.', imagen: '', medida: '-2 cm', estado: 'hecho' },
+          { etapa: 'Mes 3', titulo: 'Fase de nutrición', descripcion: 'Aceites en los largos antes del lavado y mascarilla nutritiva cada dos semanas. Más suavidad y menos frizz.', imagen: '', medida: '+3 cm', estado: 'hecho' },
+          { etapa: 'Mes 5', titulo: 'Equilibrio proteínas e hidratación', descripcion: 'Se alternan reparación y humectación. El cabello gana cuerpo y deja de estirarse de más.', imagen: '', medida: '+5 cm', estado: 'hecho' },
+          { etapa: 'Mes 9', titulo: 'Rutina estable', descripcion: 'Brillo visible, menos caída al peinar y peinados protectores para dormir y para el día a día.', imagen: '', medida: '+11 cm', estado: 'curso' },
+          { etapa: 'Mes 12', titulo: 'Objetivo: media espalda', descripcion: 'Meta del año: largo marcado, puntas sanas y la rutina simplificada al mínimo que funcione.', imagen: '', medida: '', estado: 'proximo' }] }),
+        nuevoComp('antes_despues', { etAntes: 'Antes', etDespues: 'Después', formato: 'r43' }, { fondo: 'arena' }),
+        nuevoComp('galeria', { etiqueta: '— Fotos de seguimiento', titulo: 'Siempre desde\n*el mismo ángulo*', columnas: '4', formato: 'r34', agrupar: 'filtros', items: [...fotos('Frente', ['Mes 0', 'Mes 3', 'Mes 6', 'Mes 9']), ...fotos('Espalda', ['Mes 0', 'Mes 3', 'Mes 6', 'Mes 9']), ...fotos('Puntas', ['Mes 0', 'Mes 3', 'Mes 6', 'Mes 9'])] }),
+        nuevoComp('blog', { etiqueta: '— Diario', titulo: 'Todas las\n*notas*', columnas: '3', cuantas: '0', items: [
+          { titulo: 'Primera mascarilla de proteínas', fecha: '2026-11-18', categoria: 'Reparación', imagen: '', resumen: 'Notas sobre cómo respondió el cabello a la primera sesión de proteínas.', texto: 'Producto usado, tiempo de pose y resultado al secar.\n\nSensación: más cuerpo y menos elasticidad excesiva. Repetir en cuatro semanas, no antes.' },
+          { titulo: 'Corte de puntas: 1 cm', fecha: '2026-10-05', categoria: 'Corte', imagen: '', resumen: 'Solo lo imprescindible, para conservar el largo ganado.', texto: 'Cuánto se cortó, quién lo hizo y cómo estaban las puntas antes del corte.' },
+          { titulo: 'Semana sin calor', fecha: '2026-09-12', categoria: 'Peinados', imagen: '', resumen: 'Siete días sin plancha ni secador.', texto: 'Qué peinados usé, cuánto tiempo me llevó cada uno y qué diferencia noté en el frizz.' },
+          { titulo: 'Cambio de champú', fecha: '2026-07-20', categoria: 'Productos', imagen: '', resumen: 'Paso a un champú más suave para el cuero cabelludo mixto.', texto: 'Por qué lo cambié, cómo reaccionó el cuero cabelludo las dos primeras semanas y si lo repetiría.' },
+          { titulo: 'Aceite de pre-lavado', fecha: '2026-05-08', categoria: 'Hidratación', imagen: '', resumen: 'Treinta minutos antes de lavar, solo en los largos.', texto: 'Cantidad, tiempo de pose y cómo se nota después del lavado.' },
+          { titulo: 'Fotos y medidas del mes 1', fecha: '2026-04-14', categoria: 'Seguimiento', imagen: '', resumen: 'Primera comparación con el punto de partida.', texto: 'Largo medido desde la nuca hasta la punta, estado de las puntas y primeras sensaciones.' }] })
+      ];
+      /* ── PEINADOS ── */
+      const pei = [
+        cab('Peinados\n*que cuidan*', 'Mi archivo de looks: tiempo, dificultad y cuánto estrés dan al cabello.'),
+        nuevoComp('galeria', { etiqueta: '— Archivo', titulo: 'Mis *peinados*', columnas: '3', formato: 'r34', agrupar: 'filtros', items: [
+          ...fotos('Diario', ['Coleta baja con coletero de tela', 'Media coleta con ondas', 'Trenza lateral suelta']),
+          ...fotos('Protectores', ['Trenza boxeadora doble', 'Moño bajo flojo', 'Trenzas para dormir']),
+          ...fotos('Eventos', ['Recogido con trenza', 'Ondas de gala', 'Semirrecogido con horquillas']),
+          ...fotos('Sin calor', ['Ondas con rizadores de tela', 'Ondas con trenzas húmedas', 'Moño con rulos de espuma'])] }),
+        nuevoComp('servicios', { etiqueta: '— Favoritos', titulo: 'Los que más\n*repito*', columnas: '3', numerar: false, items: [
+          { titulo: 'Trenza boxeadora', descripcion: '20 minutos · dificultad media · estrés bajo. Ideal para dormir y para mantener los largos protegidos.' },
+          { titulo: 'Moño bajo con coletero de tela', descripcion: '5 minutos · dificultad baja · estrés bajo. Sin gomas metálicas y sin tirar de la raíz.' },
+          { titulo: 'Ondas sin calor', descripcion: '10 minutos y una noche de espera · dificultad baja · estrés nulo. Cabello húmedo al 80 %.' }] }, { fondo: 'arena' }),
+        nuevoComp('proceso', { etiqueta: '— Paso a paso', titulo: 'Peinado\n*del mes*', columnas: '4', items: [
+          { titulo: 'Preparar', descripcion: 'Cabello limpio, desenredado de puntas a raíz y con un poco de leave-in.' },
+          { titulo: 'Dividir', descripcion: 'Secciones limpias con peine de púas anchas; sin tirones en la zona de las sienes.' },
+          { titulo: 'Peinar', descripcion: 'Trenza o recogido con tensión media. Si duele, está demasiado apretado.' },
+          { titulo: 'Fijar', descripcion: 'Coletero de tela o horquillas sin bordes. Evita los productos pegajosos.' }] }),
+        nuevoComp('cita', { texto: 'Un buen peinado es el que dura todo el día sin tirar de la raíz.', autor: 'Regla de oro' })
+      ];
+      /* ── CUIDADOS ── */
+      const cui = [
+        cab('Cuidados y\n*tratamientos*', 'Rutina, calendario y productos que uso. Anota aquí lo que te funciona.'),
+        nuevoComp('proceso', { etiqueta: '— Rutina de lavado', titulo: 'Mi lavado\n*en cuatro pasos*', columnas: '4', items: [
+          { titulo: 'Pre-champú', descripcion: 'Aceite en los largos 30 minutos antes de mojar el cabello.' },
+          { titulo: 'Limpieza', descripcion: 'Champú suave solo en el cuero cabelludo, con yemas y agua tibia.' },
+          { titulo: 'Acondicionar', descripcion: 'Acondicionador o mascarilla en medios y puntas; desenredar con los dedos.' },
+          { titulo: 'Sellar y proteger', descripcion: 'Leave-in con el cabello húmedo y secado con toalla de microfibra.' }] }),
+        nuevoComp('servicios', { etiqueta: '— Calendario', titulo: 'Tratamientos y\n*frecuencia*', columnas: '3', numerar: false, items: [
+          { titulo: 'Hidratación', descripcion: 'Cada semana. Mascarilla humectante 10-15 minutos.' },
+          { titulo: 'Nutrición', descripcion: 'Cada dos semanas. Aceites o mascarilla con lípidos en largos y puntas.' },
+          { titulo: 'Reparación con proteínas', descripcion: 'Cada 4-6 semanas, según cómo esté de elástico. Sin abusar.' },
+          { titulo: 'Exfoliación del cuero cabelludo', descripcion: 'Cada dos semanas, con suavidad y sin uñas.' },
+          { titulo: 'Corte de puntas', descripcion: 'Cada 10-12 semanas, solo lo necesario.' },
+          { titulo: 'Revisión con profesional', descripcion: 'Una vez al año, o antes si notas caída intensa, picor o escamas persistentes.' }] }, { fondo: 'arena' }),
+        nuevoComp('enlaces', { etiqueta: '— Mi cajón', titulo: 'Productos que\n*uso y repetiría*', estilo: 'lista', items: [
+          { imagen: '', titulo: 'Champú suave sin sulfatos', descripcion: 'Dos veces por semana. Cuero cabelludo mixto. Lo repetiría.', enlace: '' },
+          { imagen: '', titulo: 'Mascarilla humectante', descripcion: 'Una vez por semana. Deja el cabello suave sin apelmazar.', enlace: '' },
+          { imagen: '', titulo: 'Leave-in ligero', descripcion: 'Cada lavado, solo en medios y puntas.', enlace: '' },
+          { imagen: '', titulo: 'Protector térmico', descripcion: 'Solo cuando uso calor, que ahora es poco.', enlace: '' }] }),
+        nuevoComp('faq', { etiqueta: '— Dudas', titulo: 'Preguntas\n*frecuentes*', items: [
+          { pregunta: '¿Cada cuánto debo lavar el cabello?', respuesta: 'Depende del cuero cabelludo: con raíz grasa, cada dos o tres días; con cuero cabelludo seco, una o dos veces por semana. Lo importante es que no te pique ni te tire.' },
+          { pregunta: '¿Cuánto crece el cabello al mes?', respuesta: 'Entre 1 y 1,5 cm de media. Si tu largo no avanza, suele ser porque las puntas se rompen, no porque no crezca.' },
+          { pregunta: '¿Cómo sé si necesita hidratación o proteínas?', respuesta: 'Si se estira mucho y se siente blando, le faltan proteínas. Si está rígido, áspero o se rompe con facilidad, le falta hidratación.' },
+          { pregunta: '¿Cuándo cortar las puntas?', respuesta: 'Cuando haya puntas abiertas o nudos constantes: cada 10-12 semanas suele bastar para mantener el largo.' },
+          { pregunta: '¿Tengo que dejar el calor del todo?', respuesta: 'No, pero con protector térmico, temperatura media y no más de una vez por semana el daño es mucho menor.' },
+          { pregunta: '¿Cuándo debo consultar a un profesional?', respuesta: 'Si hay caída intensa o repentina, picor o escamas persistentes, zonas sin cabello o dolor. Este diario es personal y no sustituye el consejo de un dermatólogo o tricólogo.' }] })
+      ];
+      /* ── CONTACTO ── */
+      const ct = [
+        cab('Pide\n*cita*', 'Valoración, tratamientos y peinados. Respondo en uno o dos días.'),
+        nuevoComp('formulario', { etiqueta: '— Reservas', titulo: 'Cuéntame\n*tu caso*', texto: 'Dime cómo está tu cabello y qué quieres conseguir.', destino: 'hola@tudominio.com', asunto: 'Consulta desde mi diario capilar', motivos: [{ texto: 'Primera valoración' }, { texto: 'Tratamiento' }, { texto: 'Corte' }, { texto: 'Peinado para evento' }, { texto: 'Seguimiento' }] }, { fondo: 'arena' }),
+        nuevoComp('contacto', { etiqueta: '— Contacto', titulo: 'Escríbeme\n*o pasa a verme*', botonTexto: 'Escribir un email' }),
+        nuevoComp('mapa')
+      ];
+      const sitio = { nombre: 'Diario capilar', titulo: 'Cabello · tratamiento y peinados', pie: 'Diario personal: no sustituye el consejo de un profesional de la salud capilar.', nombreInicio: 'Inicio', descripcion: 'Perfil del cabello, evolución mes a mes, peinados que cuidan y rutina de tratamientos.' };
+      aplicarSkin(sitio, 'terracota');
+      return normalizar({ sitio, componentes: home,
+        paginas: [{ id: uid(), nombre: 'Evolución', slug: 'evolucion', descripcion: 'Línea de tiempo, fotos de seguimiento y diario de la evolución del cabello.', componentes: evo }, { id: uid(), nombre: 'Peinados', slug: 'peinados', descripcion: 'Archivo de peinados diarios, protectores, de evento y sin calor.', componentes: pei }, { id: uid(), nombre: 'Cuidados', slug: 'cuidados', descripcion: 'Rutina de lavado, calendario de tratamientos, productos y preguntas frecuentes.', componentes: cui }, { id: uid(), nombre: 'Contacto', slug: 'contacto', componentes: ct }] });
+    }
+  },
+  peluqueria: {
+    n: 'Peluquería y estilismo (negocio de peinados)', d: 'Para promocionarte: servicios y tarifas, trabajos, transformaciones por etapas, consejos, reseñas y reserva de cita (6 páginas)',
+    make() {
+      const cab = (t, sub) => nuevoComp('hero_imagen', { titulo: t, subtitulo: sub, botonTexto: '', altura: 'media', oscurecer: 50 });
+      const fotos = (g, pies) => pies.map(pie => ({ imagen: '', pie, grupo: g }));
+      const reservar = (txt) => nuevoComp('boton', { texto: txt || 'Reservar mi cita', enlace: '#/contacto' });
+      const consejos = [
+        { titulo: 'Cada cuánto cortar las puntas', fecha: '2026-11-18', categoria: 'Cortes', imagen: '', resumen: 'Cada 8-12 semanas suele bastar para mantener el largo y la salud del cabello.', texto: 'Explica aquí tu criterio profesional: cuándo notar puntas abiertas, cuánto cortar y cómo conservar el largo.\n\nAñade una llamada a la acción: «Si quieres que te lo revise, reserva tu cita».' },
+        { titulo: 'Peinados de novia: cuándo hacer la prueba', fecha: '2026-10-05', categoria: 'Novias', imagen: '', resumen: 'La prueba ideal es de 4 a 8 semanas antes de la boda.', texto: 'Qué traer a la prueba (foto del vestido, velo, tocado), cuánto dura y cómo se organiza el día de la boda.' },
+        { titulo: 'Cómo mantener el color más tiempo', fecha: '2026-09-12', categoria: 'Color', imagen: '', resumen: 'Cinco hábitos que alargan el brillo de un color recién hecho.', texto: 'Champú adecuado, agua tibia, protección solar y mascarillas de mantenimiento. Menciona los productos que vendes o recomiendas.' },
+        { titulo: 'Protege tu cabello del calor', fecha: '2026-07-20', categoria: 'Cuidado', imagen: '', resumen: 'Plancha, secador y tenacillas: cómo usarlos sin castigar la fibra.', texto: 'Temperatura recomendada, protector térmico y cuántas veces por semana es razonable.' },
+        { titulo: 'Hidratación o proteínas: qué necesita tu cabello', fecha: '2026-05-08', categoria: 'Tratamientos', imagen: '', resumen: 'Una prueba sencilla para saber qué le falta a tu melena.', texto: 'Describe las señales de un cabello que pide hidratación y de uno que pide reparación con proteínas.' },
+        { titulo: 'Qué traer a tu primera cita', fecha: '2026-04-14', categoria: 'Reservas', imagen: '', resumen: 'Fotos de referencia, historial de color y ganas de cambiar.', texto: 'Cómo preparas el diagnóstico, cuánto dura la primera visita y qué incluye.' }
+      ];
+      /* ── INICIO ── */
+      const home = [
+        nuevoComp('hero_imagen', { titulo: 'Peinados que\n*te hacen brillar*', subtitulo: 'Corte, color, tratamientos y peinados de evento en tu ciudad. Reserva tu cita y sal con el pelo que imaginabas.', botonTexto: 'Reservar mi cita', botonEnlace: '#/contacto', altura: 'alta', oscurecer: 45 }),
+        nuevoComp('marquesina', { items: [{ texto: 'Corte' }, { texto: 'Color' }, { texto: 'Balayage' }, { texto: 'Tratamientos' }, { texto: 'Novias' }, { texto: 'Recogidos' }, { texto: 'Alisados' }] }),
+        nuevoComp('estadisticas', { items: [{ numero: '12', etiqueta: 'Años de experiencia' }, { numero: '3000', etiqueta: 'Clientes atendidas' }, { numero: '4,9', etiqueta: 'Valoración media' }, { numero: '100%', etiqueta: 'Productos profesionales' }], columnas: '4' }),
+        nuevoComp('servicios', { etiqueta: '— Servicios', titulo: 'Lo que\n*hago por tu pelo*', columnas: '3', numerar: false, items: [
+          { titulo: 'Corte y estilo', descripcion: 'Un corte pensado para tu rostro, tu textura y tu día a día, fácil de peinar en casa.' },
+          { titulo: 'Color y mechas', descripcion: 'Color de raíz, tonos fríos o cálidos, balayage y mechas con productos que cuidan la fibra.' },
+          { titulo: 'Tratamientos', descripcion: 'Hidratación, nutrición, keratina y reparación para recuperar brillo y suavidad.' },
+          { titulo: 'Peinados de evento', descripcion: 'Recogidos, ondas y semirrecogidos para bodas, graduaciones y celebraciones.' },
+          { titulo: 'Novias', descripcion: 'Prueba previa y peinado del gran día, a domicilio o en el salón.' },
+          { titulo: 'Alisados y rizos', descripcion: 'Alisados progresivos, permanentes y definición de rizos con acabado natural.' }] }, { fondo: 'arena' }),
+        nuevoComp('texto_imagen', { lado: 'i', formato: 'r34', etiqueta: '— Sobre mí', titulo: 'Hola, soy\n*Lucía*', texto: 'Llevo más de una década peinando, cortando y cuidando el cabello de personas como tú. Creo en los cambios que se notan sin que se note el esfuerzo: un pelo sano, fácil de llevar y que te haga sentir tú.\n\nCuéntale aquí a tus clientes cómo trabajas, qué te diferencia, tu formación y por qué confiar en ti.', botonTexto: 'Reservar cita', botonEnlace: '#/contacto' }),
+        nuevoComp('titulo', { etiqueta: '— Transformaciones', titulo: 'El antes y el\n*después*', subtitulo: 'Desliza para ver el cambio. Sustituye las imágenes por tus mejores trabajos.', alin: 'c' }),
+        nuevoComp('antes_despues', { etAntes: 'Antes', etDespues: 'Después', formato: 'r43' }),
+        nuevoComp('galeria', { etiqueta: '— Últimos trabajos', titulo: 'Mi\n*portafolio*', columnas: '3', formato: 'r34', agrupar: 'no', items: fotos('', ['Balayage miel', 'Corte bob con flequillo', 'Recogido de novia', 'Ondas de gala', 'Rubio frío', 'Trenza con volumen']) }, { fondo: 'arena' }),
+        nuevoComp('testimonios', { etiqueta: '— Clientas', titulo: 'Lo que\n*dicen de mí*', columnas: '3', items: [
+          { texto: 'Llegué con el pelo destrozado y salí con una melena que no reconozco: sana, brillante y fácil de peinar.', autor: 'Nombre Apellido', cargo: 'Tratamiento y corte' },
+          { texto: 'Me peinó el día de mi boda y todo el mundo me preguntó quién había sido. Impecable y muy tranquila.', autor: 'Nombre Apellido', cargo: 'Novia' },
+          { texto: 'El mejor balayage que me han hecho: natural, sin amarillos y con cita de retoque incluida.', autor: 'Nombre Apellido', cargo: 'Color y mechas' }] }),
+        reservar('Reservar mi cita')
+      ];
+      /* ── SERVICIOS ── */
+      const ser = [
+        cab('Servicios\n*y tarifas*', 'Precios orientativos: el importe final se confirma en el diagnóstico.'),
+        nuevoComp('servicios', { etiqueta: '— Tarifas', titulo: 'Qué puedo\n*hacer por ti*', columnas: '3', numerar: false, items: [
+          { titulo: 'Corte y peinado', descripcion: 'Desde 30 € · 60 min. Lavado, corte personalizado y secado.' },
+          { titulo: 'Color de raíz', descripcion: 'Desde 45 € · 90 min. Cobertura de canas o retoque de crecimiento.' },
+          { titulo: 'Mechas y balayage', descripcion: 'Desde 90 € · 3 h. Iluminación a medida, tono y mantenimiento incluido.' },
+          { titulo: 'Tratamiento de reparación', descripcion: 'Desde 35 € · 45 min. Hidratación, nutrición o keratina según tu diagnóstico.' },
+          { titulo: 'Peinado de evento', descripcion: 'Desde 40 € · 60 min. Recogidos, ondas y semirrecogidos para cualquier celebración.' },
+          { titulo: 'Novias', descripcion: 'Desde 180 €. Prueba previa y peinado del día de la boda.' },
+          { titulo: 'Alisados y permanentes', descripcion: 'Desde 120 € · 3 h. Resultado natural y cuidado de la fibra.' },
+          { titulo: 'Corte infantil', descripcion: 'Desde 15 € · 30 min. Con paciencia y sin prisas.' },
+          { titulo: 'Diagnóstico capilar', descripcion: 'Desde 20 €. Análisis de tu cuero cabelludo y plan de cuidados, descontable del servicio.' }] }),
+        nuevoComp('proceso', { etiqueta: '— Tu visita', titulo: 'Cómo es\n*tu cita*', columnas: '4', items: [
+          { titulo: 'Diagnóstico', descripcion: 'Hablamos de lo que quieres y miro el estado de tu cabello y tu cuero cabelludo.' },
+          { titulo: 'Propuesta', descripcion: 'Te explico el plan, el tiempo y el precio antes de empezar. Sin sorpresas.' },
+          { titulo: 'Servicio', descripcion: 'Trabajo con productos profesionales y te enseño qué estoy haciendo.' },
+          { titulo: 'Cuidados en casa', descripcion: 'Te llevas una rutina sencilla para mantener el resultado.' }] }, { fondo: 'arena' }),
+        nuevoComp('faq', { etiqueta: '— Dudas', titulo: 'Preguntas\n*frecuentes*', items: [
+          { pregunta: '¿Cómo reservo una cita?', respuesta: 'Desde el formulario de contacto, por correo o por teléfono. Te confirmo fecha y hora en menos de 24 horas.' },
+          { pregunta: '¿Cuánto cuesta un servicio?', respuesta: 'Los precios de esta página son orientativos. Dependen del largo, la densidad y el estado del cabello; el importe final se confirma antes de empezar.' },
+          { pregunta: '¿Hacéis prueba de alergia antes de teñir?', respuesta: 'Sí. Para color nuevo recomiendo hacer una prueba 48 horas antes. Avísame de cualquier alergia o sensibilidad.' },
+          { pregunta: '¿Puedo cancelar o cambiar mi cita?', respuesta: 'Claro, con 24 horas de antelación y sin coste. Así puedo ofrecer ese hueco a otra persona.' },
+          { pregunta: '¿Atiendes bodas fuera del salón?', respuesta: 'Sí, me desplazo para novias y grupos. El desplazamiento se presupuesta aparte según la distancia.' },
+          { pregunta: '¿Qué productos utilizas?', respuesta: 'Marcas profesionales y, cuando es posible, fórmulas sin sulfatos agresivos. Indica aquí tus marcas de confianza.' }] }),
+        reservar('Reservar mi cita')
+      ];
+      /* ── TRABAJOS ── */
+      const tra = [
+        cab('Mis\n*trabajos*', 'Una selección de cortes, color, recogidos y tratamientos.'),
+        nuevoComp('galeria', { etiqueta: '— Portafolio', titulo: 'Todos mis\n*trabajos*', columnas: '3', formato: 'r34', agrupar: 'filtros', items: [
+          ...fotos('Cortes', ['Bob con flequillo', 'Capas largas', 'Corte pixie']),
+          ...fotos('Color', ['Balayage miel', 'Rubio frío', 'Cobrizo natural']),
+          ...fotos('Novias y eventos', ['Recogido de novia', 'Ondas de gala', 'Semirrecogido con trenza']),
+          ...fotos('Recogidos', ['Moño bajo', 'Trenza francesa', 'Recogido con volumen']),
+          ...fotos('Tratamientos', ['Keratina', 'Reparación intensa', 'Brillo y nutrición'])] }),
+        nuevoComp('enlaces', { etiqueta: '— Más trabajos', titulo: 'Sígueme\n*en redes*', estilo: 'lista', items: [
+          { imagen: '', titulo: 'Instagram', descripcion: 'Mis trabajos del día a día y las novedades del salón.', enlace: '' },
+          { imagen: '', titulo: 'TikTok', descripcion: 'Peinados paso a paso y consejos rápidos.', enlace: '' },
+          { imagen: '', titulo: 'Reseñas en Google', descripcion: 'Lo que dicen las clientas que ya han venido.', enlace: '' }] }, { fondo: 'arena' }),
+        reservar('Quiero un cambio así')
+      ];
+      /* ── TRANSFORMACIONES ── */
+      const trf = [
+        cab('Transformaciones\n*paso a paso*', 'Así recuperamos un cabello dañado: etapas, medidas y resultados reales.'),
+        nuevoComp('linea_tiempo', { etiqueta: '— Plan de tratamiento', titulo: 'De un cabello dañado\n*a uno sano*', alin: 'c', estilo: 'alterna', items: [
+          { etapa: 'Sesión 0', titulo: 'Diagnóstico', descripcion: 'Análisis del cuero cabelludo, porosidad y estado de las puntas. Fotos de partida y objetivo común.', imagen: '', medida: 'Salud 3/10', estado: 'hecho' },
+          { etapa: 'Semana 1', titulo: 'Limpieza y reparación', descripcion: 'Primer tratamiento intensivo y plan de cuidados en casa con productos adaptados.', imagen: '', medida: 'Salud 5/10', estado: 'hecho' },
+          { etapa: 'Semana 3', titulo: 'Corte de puntas', descripcion: 'Se eliminan las puntas más dañadas conservando el largo y la forma.', imagen: '', medida: 'Salud 6/10', estado: 'hecho' },
+          { etapa: 'Mes 2', titulo: 'Nutrición y brillo', descripcion: 'Segundo tratamiento y, si procede, retoque de color con productos suaves.', imagen: '', medida: 'Salud 8/10', estado: 'hecho' },
+          { etapa: 'Mes 3', titulo: 'Resultado y mantenimiento', descripcion: 'Comparación con las fotos iniciales y rutina de mantenimiento a largo plazo.', imagen: '', medida: 'Salud 9/10', estado: 'curso' },
+          { etapa: 'Mes 6', titulo: 'Revisión', descripcion: 'Cita de seguimiento para ajustar cuidados y planificar el siguiente cambio.', imagen: '', medida: '', estado: 'proximo' }] }),
+        nuevoComp('titulo', { etiqueta: '— Caso 1', titulo: 'De seco y apagado\n*a luminoso*', subtitulo: 'Tratamiento de reparación + corte de puntas. Tres sesiones en dos meses.', alin: 'c' }),
+        nuevoComp('antes_despues', { etAntes: 'Antes', etDespues: 'Después', formato: 'r43' }),
+        nuevoComp('titulo', { etiqueta: '— Caso 2', titulo: 'De castaño plano\n*a balayage natural*', subtitulo: 'Iluminación en dos tiempos y tratamiento de brillo.', alin: 'c' }),
+        nuevoComp('antes_despues', { etAntes: 'Antes', etDespues: 'Después', formato: 'r43', posicion: 40 }, { fondo: 'arena' }),
+        nuevoComp('cita', { texto: 'No cambió solo mi pelo: cambió cómo me siento cuando salgo de casa.', autor: 'Nombre Apellido, clienta' }),
+        reservar('Empezar mi transformación')
+      ];
+      /* ── CONSEJOS ── */
+      const con = [
+        cab('Consejos de\n*peluquera*', 'Cuidados, tendencias y respuestas a las dudas más habituales.'),
+        nuevoComp('blog', { etiqueta: '— Blog', titulo: 'Para cuidar tu\n*pelo en casa*', columnas: '3', cuantas: '0', items: consejos }),
+        nuevoComp('proceso', { etiqueta: '— Rutina en casa', titulo: 'Mantén el resultado\n*entre cita y cita*', columnas: '4', items: [
+          { titulo: 'Lava con cabeza', descripcion: 'Agua tibia, champú solo en el cuero cabelludo y acondicionador en medios y puntas.' },
+          { titulo: 'Hidrata cada semana', descripcion: 'Una mascarilla semanal mantiene la suavidad y el brillo.' },
+          { titulo: 'Protege del calor', descripcion: 'Protector térmico siempre y temperatura media en plancha y secador.' },
+          { titulo: 'Corta a tiempo', descripcion: 'Un repaso cada 8-12 semanas evita que las puntas abiertas suban.' }] }, { fondo: 'arena' }),
+        nuevoComp('enlaces', { etiqueta: '— Recomendados', titulo: 'Productos que\n*recomiendo*', estilo: 'lista', items: [
+          { imagen: '', titulo: 'Champú suave', descripcion: 'Para uso frecuente, sin sulfatos agresivos.', enlace: '' },
+          { imagen: '', titulo: 'Mascarilla humectante', descripcion: 'Una vez por semana en medios y puntas.', enlace: '' },
+          { imagen: '', titulo: 'Protector térmico', descripcion: 'Imprescindible si usas calor.', enlace: '' }] }),
+        reservar('Reservar mi cita')
+      ];
+      /* ── CONTACTO ── */
+      const ct = [
+        cab('Reserva\n*tu cita*', 'Cuéntame qué quieres y te respondo en menos de 24 horas.'),
+        nuevoComp('formulario', { etiqueta: '— Reservas', titulo: 'Pide tu\n*cita*', texto: 'Dime qué servicio te interesa y qué días te vienen mejor.', destino: 'hola@tudominio.com', asunto: 'Nueva solicitud de cita desde la web', conTelefono: true, motivos: [{ texto: 'Corte y peinado' }, { texto: 'Color o mechas' }, { texto: 'Tratamiento' }, { texto: 'Novia o evento' }, { texto: 'Otra consulta' }] }, { fondo: 'arena' }),
+        nuevoComp('servicios', { etiqueta: '— Horario', titulo: 'Cuándo\n*encontrarme*', columnas: '3', numerar: false, items: [{ titulo: 'Lunes a viernes', descripcion: '10:00 – 20:00' }, { titulo: 'Sábados', descripcion: '09:00 – 15:00' }, { titulo: 'Domingos', descripcion: 'Cerrado' }] }),
+        nuevoComp('contacto', { etiqueta: '— Contacto', titulo: 'Escríbeme\n*o pasa a verme*', botonTexto: 'Escribir un email', ubicacion: 'Calle Mayor 1, Madrid' }),
+        nuevoComp('mapa', { direccion: 'Calle Mayor 1, Madrid' })
+      ];
+      const sitio = { nombre: 'Lucía Vidal', titulo: 'Peluquería y estilismo', pie: 'Calle Mayor 1, Madrid · Reservas: hola@tudominio.com', nombreInicio: 'Inicio', schema: 'LocalBusiness', descripcion: 'Peluquería y estilismo: corte, color, tratamientos, peinados de evento y novias. Consulta servicios y tarifas y reserva tu cita.' };
+      aplicarSkin(sitio, 'terracota');
+      return normalizar({ sitio, componentes: home,
+        paginas: [{ id: uid(), nombre: 'Servicios', slug: 'servicios', descripcion: 'Servicios y tarifas de peluquería: corte, color, mechas, tratamientos, novias y peinados de evento.', componentes: ser }, { id: uid(), nombre: 'Trabajos', slug: 'trabajos', descripcion: 'Portafolio de cortes, color, recogidos, novias y tratamientos capilares.', componentes: tra }, { id: uid(), nombre: 'Transformaciones', slug: 'transformaciones', descripcion: 'Plan de tratamiento por etapas y casos reales de antes y después.', componentes: trf }, { id: uid(), nombre: 'Consejos', slug: 'consejos', descripcion: 'Consejos de peluquera para cuidar el cabello en casa y mantener el resultado.', componentes: con }, { id: uid(), nombre: 'Contacto', slug: 'contacto', descripcion: 'Reserva tu cita: formulario, horario, teléfono y ubicación.', componentes: ct }] });
+    }
+  },
   landing: {
     n: 'Página de estudio (corta)', d: 'Portada de imagen, texto + imagen, galería, cita y contacto',
     make() {
@@ -3000,7 +3351,7 @@ function renderNav(d, ed) {
   } else links = secs.map(c => `<a href="#${esc(ancla(c))}">${esc(c.e.menu)}</a>`).join('');
   const first = comps[0];
   const over = S.nav !== 'solido' && first && (first.tipo === 'hero_slides' || first.tipo === 'hero_imagen');
-  return `<header class="s-nav${over ? '' : ' solid'}${links ? '' : ' sin-links'}${S.nav === 'oculto' ? ' oculto' : ''}"><a class="s-logo" href="${pgs ? esc(rutaDe(pgs[0])) : '#'}">${esc(S.nombre || 'Portafolio')}</a><nav class="s-links">${links}</nav>${idiomasDe(S).length > 1 && d._estatico ? `<div class="s-idio" role="navigation" aria-label="Idioma">${d._estatico.langs.map(l => `<a href="${esc(l.href)}" hreflang="${esc(l.code)}" lang="${esc(l.code)}" aria-current="${l.code === d._estatico.cur ? 'true' : 'false'}" title="${esc(IDIOMAS[l.code] || l.code)}">${esc(l.code.toUpperCase())}</a>`).join('')}</div>` : idiomasDe(S).length > 1 ? `<div class="s-idio" role="group" aria-label="Idioma">${idiomasDe(S).map(c => `<button type="button" data-lang="${esc(c)}" lang="${esc(c)}" aria-pressed="${c === (ed ? (S.idiomaBase || 'es') : (LANG || S.idiomaBase || 'es')) ? 'true' : 'false'}" title="${esc(IDIOMAS[c] || c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>` : ''}${(S.modoOscuro || 'no') !== 'no' ? '<button type="button" class="s-tema" aria-label="Cambiar a modo oscuro" aria-pressed="false">&#9790;</button>' : ''}<button class="s-burger" aria-label="Menú"><span></span><span></span><span></span></button></header>`;
+  return `<header class="s-nav${over ? '' : ' solid'}${links ? '' : ' sin-links'}${S.nav === 'oculto' ? ' oculto' : ''}"><a class="s-logo" href="${pgs ? esc(rutaDe(pgs[0])) : '#'}">${esc(S.nombre || 'Portafolio')}</a><nav class="s-links" aria-label="Principal">${links}</nav>${idiomasDe(S).length > 1 && d._estatico ? `<div class="s-idio" role="navigation" aria-label="Idioma">${d._estatico.langs.map(l => `<a href="${esc(l.href)}" hreflang="${esc(l.code)}" lang="${esc(l.code)}" aria-current="${l.code === d._estatico.cur ? 'true' : 'false'}" title="${esc(IDIOMAS[l.code] || l.code)}">${esc(l.code.toUpperCase())}</a>`).join('')}</div>` : idiomasDe(S).length > 1 ? `<div class="s-idio" role="group" aria-label="Idioma">${idiomasDe(S).map(c => `<button type="button" data-lang="${esc(c)}" lang="${esc(c)}" aria-pressed="${c === (ed ? (S.idiomaBase || 'es') : (LANG || S.idiomaBase || 'es')) ? 'true' : 'false'}" title="${esc(IDIOMAS[c] || c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>` : ''}${(S.modoOscuro || 'no') !== 'no' ? '<button type="button" class="s-tema" aria-label="Cambiar a modo oscuro" aria-pressed="false">&#9790;</button>' : ''}<button class="s-burger" aria-label="Menú"><span></span><span></span><span></span></button></header>`;
 }
 function renderPie(d) {
   const S = d.sitio; if (S.verPie === false) return '';
@@ -3064,7 +3415,7 @@ function renderSitio(d, ed) {
   const PAL = PALETAS[S.paleta] || PALETAS.calido; SITIO_ACT = S; ajustarGrad(PAL, PALETAS[S.paleta] ? S.paleta : 'calido');
   const st = `--cream:${PAL.cream};--ink:${PAL.ink};--warm:${PAL.warm};--light-warm:${PAL.lw};--p-arena:${PAL.arena};--p-blanco:${PAL.blanco};--acento:${esc(S.acento || PAL.acento)};--f-titulo:${FUENTES[S.fuente] || FUENTES.cormorant};` + (FUENTES[S.fuenteTxt] ? `--f-texto:${FUENTES[S.fuenteTxt]};` : (S.fuente === 'inter' || S.fuente === 'montserrat' ? `--f-texto:${FUENTES[S.fuente]};` : '')) + `--tkg:${(Number(S.escalaTit) || 100) / 100};--ckg:${(Number(S.escalaTxt) || 100) / 100};` + ((S.modoOscuro || 'no') !== 'no' ? varsOscuro(PAL, S.acento) : '');
   const osc = temaInicial(S, ed, !!d._estatico);
-  return `<div class="site-wrap${osc ? ' oscuro' : ''} bfx-${esc(S.btnFx || 'espaciado')}${S.sinEtiquetas ? ' no-lbl' : ''}${S.sinNumeros ? ' no-num' : ''}${S.grano !== false ? ' con-grano' + (ed ? ' ed-g' : '') : ''}${S.titulosApretados ? ' tight' : ''}${S.fxGlobal && S.fxGlobal !== 'ninguno' ? ' fx-' + esc(S.fxGlobal) : ''}${ed ? ' editing' : ''}" style="${st}${ed ? '--p:.35;' : ''}"><div class="s-sentinel"></div>${S.progreso ? '<div class="s-prog"><i></i></div>' : ''}${renderNav(d, ed)}${d.componentes.map(c => renderComp(c, ed)).join('')}${renderPie(d)}</div>`;
+  return `<div class="site-wrap${osc ? ' oscuro' : ''} bfx-${esc(S.btnFx || 'espaciado')}${S.sinEtiquetas ? ' no-lbl' : ''}${S.sinNumeros ? ' no-num' : ''}${S.grano !== false ? ' con-grano' + (ed ? ' ed-g' : '') : ''}${S.titulosApretados ? ' tight' : ''}${S.esquinas === 'suave' || S.esquinas === 'redonda' ? ' esq-' + S.esquinas : ''}${S.densidad === 'compacta' || S.densidad === 'amplia' ? ' den-' + S.densidad : ''}${S.fxGlobal && S.fxGlobal !== 'ninguno' ? ' fx-' + esc(S.fxGlobal) : ''}${ed ? ' editing' : ''}" style="${st}${ed ? '--p:.35;' : ''}">${ed ? '' : '<a class="s-skip" href="#contenido" data-skip>Saltar al contenido</a>'}<div class="s-sentinel"></div>${S.progreso ? '<div class="s-prog"><i></i></div>' : ''}${renderNav(d, ed)}<main id="contenido" class="s-main" tabindex="-1">${d.componentes.map(c => renderComp(c, ed)).join('')}</main>${renderPie(d)}</div>`;
 }
 
 /* ═══ COMPORTAMIENTOS ═══ */
@@ -3371,6 +3722,8 @@ function ajustarNav(nav) {
 }
 function activarNav(wrap) {
   const nav = wrap.querySelector('.s-nav'), sen = wrap.querySelector('.s-sentinel');
+  const sk = wrap.querySelector('[data-skip]');
+  if (sk) sk.addEventListener('click', ev => { ev.preventDefault(); const m = wrap.querySelector('#contenido'); if (m) { m.focus({preventScroll: true}); m.scrollIntoView({block: 'start'}); } });   // no cambia el hash: el enrutado usa #/pagina
   if (navIO) navIO.disconnect();
   if (navRO) { navRO.disconnect(); navRO = null; }
   if (nav) { ajustarNav(nav); if (typeof ResizeObserver !== 'undefined') { navRO = new ResizeObserver(() => ajustarNav(nav)); navRO.observe(nav); } if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ajustarNav(nav)); }
@@ -3525,7 +3878,7 @@ function activarEstatico(host, S) {
 G.SITIO = { FUENTES_LISTA, paginaEstatica, activarEstatico, descripcionAuto, IDIOMAS, recorrerTextos, unidadesTexto, vistaIdioma, aEnlace, tipoEnlace, safe, ARTE_NOMBRES, anclar, PALETAS, PAREJAS, O_FX, FUENTE_OPC, DEFS, CATS, ESTILO_DEF, ESTILO_CAMPOS: ESTILO_CAMPOS, SITIO_DEF, FUENTES, FONTS_URL, PLANTILLAS, GRAD,
   esc, uid, U, slug, listaPaginas, rutaDe, setMedia, estiloCampos, reproducir, nuevoComp, normalizar, externalizarMedia, gcMedia, migrarV1,
   renderSitio, renderComp, renderNav, renderPie, activar, activarComp, activarNav, limpiar, limpiarTodo, montarPagina, ancla, visible, aplicarFuentesYTitulo,
-  claveSitio, ultimosDescartados: () => DESCARTADOS, SKINS, aplicarSkin };
+  claveSitio, ultimosDescartados: () => DESCARTADOS, SKINS, aplicarSkin, skinDe, guardarMiSkin, borrarMiSkin, O_ESQUINAS, O_DENSIDAD };
 })(window);
 </script>
 <script>
@@ -3550,6 +3903,7 @@ function idbOpen(){
   });
 }
 function idbGet(k){return idbOpen().then(db=>new Promise((res,rej)=>{const q=db.transaction('kv','readonly').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}));}
+function idbDel(k){return idbOpen().then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);}));}
 function idbSet(k,v){return idbOpen().then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);}));}
 
 /* ═══ estado ═══ */
@@ -3612,6 +3966,7 @@ async function doSave(){
     try { if (!window._bcSync) window._bcSync = new BroadcastChannel('portfolio_sync'); window._bcSync.postMessage(Date.now()); } catch(e){}
     const kb = Object.values(S.media).reduce((a,b)=>a+b.length,0)/1024;
     setStatus('Guardado ✓' + (kb > 50 ? ' · ' + (kb/1024).toFixed(1) + ' MB' : '')); avisoGuardado = false;
+    verAuto(10);
   } catch(e) {
     console.error(e); setStatus('⚠ No se pudo guardar');
     /* el aviso sale una sola vez hasta que un guardado vuelva a funcionar (antes salía un alert en cada edición) */
@@ -3640,7 +3995,7 @@ const EDCSS = `
 .editing .cmp:hover>.ed-bar,.editing .cmp.sel>.ed-bar{display:flex}
 .ed-bar button,.ed-grip{width:28px;height:28px;border:0;border-radius:3px;background:transparent;color:#f5f2ed;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit}
 .ed-bar button:hover,.ed-grip:hover{background:#3a342b}
-.ed-grip{cursor:grab}
+.ed-grip{cursor:grab;touch-action:none}
 .c-hero>.ed-bar,.c-heroimg>.ed-bar,.c-hero>.ed-tag,.c-heroimg>.ed-tag{top:calc(var(--nav-h) + 8px)}
 .ed-empty{padding:90px 30px;text-align:center;color:#6b5a47;font-family:Montserrat,sans-serif}
 .ed-empty .big{font-size:46px;line-height:1;color:#c9b99a;margin-bottom:10px}
@@ -3740,17 +4095,19 @@ function playComp(id){
   if (!SI.reproducir(el)) toast('Este elemento no tiene animación de entrada ni título animado. Elige una en la pestaña Estilo.');
 }
 function aplicarPlantilla(k){
-  if ((S.componentes.length || S.pags.length > 1) && !confirm('Se reemplazará ' + (k === 'estudio' || k === 'artista' ? 'todo tu sitio' : 'esta página') + ' por la plantilla «' + SI.PLANTILLAS[k].n + '». Podrás deshacerlo con Ctrl+Z. ¿Continuar?')) return;
+  const _conf = (S.componentes.length || S.pags.length > 1);
+  if (_conf && !confirm('Se reemplazará ' + (k === 'estudio' || k === 'artista' ? 'todo tu sitio' : 'esta página') + ' por la plantilla «' + SI.PLANTILLAS[k].n + '». Podrás deshacerlo con Ctrl+Z. ¿Continuar?')) return;
+  if (_conf) guardarVersion('Antes de aplicar «' + SI.PLANTILLAS[k].n + '»', true);
   const d = SI.PLANTILLAS[k].make();
   const skinPrev = S.sitio && S.sitio.skin;               // el skin elegido es un aspecto global: sobrevive a la plantilla
   /* la plantilla trae su aspecto (paleta, fuentes…), pero nunca debe borrar lo que no es aspecto:
      dirección web, verificaciones, imagen social, redirecciones…; y en una plantilla de una sola página, también idiomas, traducciones y SEO */
-  const CLAVES_SEO = ['url','googleVerif','bingVerif','imagenSocial','imagenSocialAuto','redirecciones','slugsViejos'];
+  const CLAVES_SEO = ['misSkins','url','googleVerif','bingVerif','imagenSocial','imagenSocialAuto','redirecciones','slugsViejos'];
   const CLAVES_PAG = ['descripcion','tituloSEO','schema','idiomaBase','idiomas','traducciones','mapaPos','nombreInicio'];
   const conservar = (prev, claves) => claves.forEach(k => { if (prev && prev[k] !== undefined) S.sitio[k] = prev[k]; });
   if (d.paginas && d.paginas.length) { volcar(); const prev = S.sitio; cargarPags(d); conservar(prev, CLAVES_SEO); }       // plantilla de varias páginas: reemplaza todo el sitio
   else { if (!S.act) { const prev = S.sitio; S.sitio = d.sitio; conservar(prev, CLAVES_SEO.concat(CLAVES_PAG)); } S.componentes = d.componentes; volcar(); }
-  if (skinPrev && SI.SKINS[skinPrev] && !(d.sitio && d.sitio.skin)) SI.aplicarSkin(S.sitio, skinPrev);   // salvo que la plantilla traiga su propio skin
+  if (skinPrev && SI.skinDe(S.sitio, skinPrev) && !(d.sitio && d.sitio.skin)) SI.aplicarSkin(S.sitio, skinPrev);   // salvo que la plantilla traiga su propio skin
   sel = null;
   commit(); renderAll(); renderInspector(); renderLeft(); renderPagebar(); toast('Plantilla aplicada');
 }
@@ -3866,6 +4223,79 @@ $('left').addEventListener('drop', e => {
   if (d.kind === 'new') addComp(d.tipo, idx); else moveTo(d.id, idx);
 });
 
+/* ═══ arrastre táctil: el arrastre nativo (HTML5) no funciona de forma fiable con el dedo, así que con toque se usa un arrastre propio ═══
+   · Elementos (.tile) y capas (.ly-item): mantener pulsado ~⅓ de segundo y arrastrar (un deslizamiento rápido sigue desplazando el panel).
+   · Asa ⠿ de un bloque en el lienzo: arrastra al instante.
+   Se suelta sobre el lienzo (línea azul de destino) o sobre una capa. Un toque normal sigue añadiendo/seleccionando como siempre. */
+let tPtr = 'mouse', tD = null, tSuprime = 0;
+function tFuente(e){
+  const t = (e.composedPath && e.composedPath()[0]) || e.target; if (!t || !t.closest) return null;
+  const g = t.closest('[data-act="grip"]'); if (g) { const c = g.closest('.cmp'); return c ? {kind:'move', id:c.dataset.cid, nombre:'Mover bloque', ya:true} : null; }
+  if (t.closest('button,input,select,textarea,a')) return null;
+  const tile = t.closest('.tile'); if (tile) return {kind:'new', tipo:tile.dataset.tipo, nombre:tile.textContent.trim().slice(0, 26)};
+  const li = t.closest('.ly-item'); if (li) return {kind:'move', id:li.dataset.id, nombre:(li.querySelector('.ly-n') || li).textContent.trim().slice(0, 26)};
+  return null;
+}
+function tLimpiar(){
+  if (!tD) return; clearTimeout(tD.timer); clearInterval(tD.scr);
+  if (tD.ghost) tD.ghost.remove();
+  document.body.classList.remove('t-arrastrando'); tD = null;
+}
+function tPosicion(){
+  if (!tD || !tD.activo) return;
+  if (tD.ghost) tD.ghost.style.transform = `translate(${tD.x + 14}px,${tD.y - 40}px)`;
+  document.querySelectorAll('.dl-a,.dl-b').forEach(x => x.classList.remove('dl-a','dl-b'));
+  const r = cv.getBoundingClientRect();
+  if (tD.x >= r.left && tD.x <= r.right && tD.y >= r.top && tD.y <= r.bottom) { showLine(dropIndexAt(tD.y)); return; }
+  line.style.display = 'none';
+  const el = document.elementFromPoint(tD.x, tD.y), li = el && el.closest && el.closest('#left .ly-item');
+  if (li) { const rr = li.getBoundingClientRect(); li.classList.add(tD.y < rr.top + rr.height / 2 ? 'dl-b' : 'dl-a'); }
+}
+function tIniciar(){
+  if (!tD || tD.activo) return;
+  tD.activo = true; dragging = tD.kind === 'new' ? {kind:'new', tipo:tD.tipo} : {kind:'move', id:tD.id};
+  const g = document.createElement('div'); g.className = 't-ghost'; g.textContent = (tD.kind === 'new' ? '＋ ' : '⠿ ') + tD.nombre; document.body.appendChild(g); tD.ghost = g;
+  document.body.classList.add('t-arrastrando');
+  try { navigator.vibrate && navigator.vibrate(12); } catch (_) { }
+  tD.scr = setInterval(() => {            // desplazamiento automático del lienzo al acercarse a sus bordes
+    if (!tD) return; const r = cv.getBoundingClientRect();
+    if (tD.x < r.left || tD.x > r.right) return;
+    if (tD.y < r.top + 70 && tD.y >= r.top - 20) { cv.scrollTop -= 14; tPosicion(); } else if (tD.y > r.bottom - 70 && tD.y <= r.bottom + 20) { cv.scrollTop += 14; tPosicion(); }
+  }, 16);
+  tPosicion();
+}
+function tSoltar(){
+  const d = tD; if (!d || !d.activo) return;
+  const r = cv.getBoundingClientRect(); let idx = null;
+  if (d.x >= r.left && d.x <= r.right && d.y >= r.top && d.y <= r.bottom) idx = dropIndexAt(d.y);
+  else {
+    const el = document.elementFromPoint(d.x, d.y), li = el && el.closest && el.closest('#left .ly-item');
+    if (li) { const rr = li.getBoundingClientRect(); idx = idxOf(li.dataset.id); if (d.y >= rr.top + rr.height / 2) idx++; }
+  }
+  tSuprime = Date.now(); endDrag(); tLimpiar();
+  if (idx == null) { toast('Suéltalo sobre la página para colocarlo'); return; }
+  if (d.kind === 'new') addComp(d.tipo, idx); else moveTo(d.id, idx);
+}
+document.addEventListener('pointerdown', e => {
+  tPtr = e.pointerType || 'mouse';
+  if (e.pointerType !== 'touch' || tD) return;
+  const f = tFuente(e); if (!f) return;
+  tD = Object.assign({pid:e.pointerId, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, activo:false}, f);
+  tD.timer = setTimeout(tIniciar, f.ya ? 0 : 320);
+}, true);
+document.addEventListener('pointermove', e => {
+  if (!tD || e.pointerId !== tD.pid) return;
+  tD.x = e.clientX; tD.y = e.clientY;
+  if (!tD.activo) { if (Math.hypot(tD.x - tD.x0, tD.y - tD.y0) > 9) tLimpiar(); return; }   // se movió antes de tiempo: es un desplazamiento normal
+  tPosicion();
+}, true);
+document.addEventListener('pointerup', e => { if (!tD || e.pointerId !== tD.pid) return; if (tD.activo) tSoltar(); else tLimpiar(); }, true);
+document.addEventListener('pointercancel', e => { if (!tD || e.pointerId !== tD.pid) return; if (tD.activo) { endDrag(); tSuprime = Date.now(); } tLimpiar(); }, true);
+document.addEventListener('touchmove', e => { if (tD && tD.activo && e.cancelable) e.preventDefault(); }, {passive:false, capture:true});
+document.addEventListener('contextmenu', e => { if (tD || tPtr === 'touch') { const t = (e.composedPath && e.composedPath()[0]) || e.target; if (t && t.closest && t.closest('.tile,.ly-item,[data-act="grip"]')) e.preventDefault(); } }, true);
+document.addEventListener('click', e => { if (Date.now() - tSuprime < 500) { e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('dragstart', e => { if (tPtr === 'touch') { e.preventDefault(); e.stopPropagation(); } }, true);
+
 /* ═══ inspector (formularios generados desde el registro de componentes) ═══ */
 function getPath(obj, path){ return path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj); }
 function setPath(obj, path, v){ const ks = path.split('.'); const last = ks.pop(); const t = ks.reduce((o, k) => o[k], obj); t[last] = v; }
@@ -3878,7 +4308,7 @@ function campoHTML(f, obj, path){
 }
 function campoHTML0(f, obj, path){
   if (f.t === 'sep') return `<div class="f-sep">${esc(f.l)}</div>`;
-  if (f.t === 'btn') return `<button type="button" class="btn-idi" data-act="${esc(f.act)}">${esc(f.l)}</button>`;
+  if (f.t === 'btn') return f.si && !f.si(obj) ? '' : `<button type="button" class="btn-idi" data-act="${esc(f.act)}">${esc(f.l)}</button>`;
   if (f.si && !f.si(obj)) return '';
   const p = path + '.' + f.k, v = obj[f.k];
   const dp = `data-p="${esc(p)}"`;
@@ -3889,7 +4319,7 @@ function campoHTML0(f, obj, path){
           if (lk) return `<div class="f lk"><span>${esc(f.l)}</span><div class="lkrow"><input type="hidden" ${dp} data-t="text" value="${esc(v)}"><button type="button" class="lkb${!v || v === '#' ? ' vacio' : ''}" data-lkp="${esc(p)}" title="Elegir a dónde lleva este enlace">${esc(describirEnlace(v))}<i>▾</i></button><button type="button" class="mira" data-mira="${esc(p)}" title="Mirilla: arrastra hasta una pestaña de página (arriba) o hasta una sección para crear el enlace">◎</button></div></div>`;
           return `<label class="f"><span>${esc(f.l)}</span><input type="${f.date ? 'date' : 'text'}" ${dp} data-t="text" value="${esc(v)}" placeholder="${esc(f.ph || '')}"></label>`; })();
     case 'area': return `<label class="f"><span>${esc(f.l)}</span><textarea rows="${f.rows || 4}" class="${f.mono ? 'mono' : ''}" ${dp} data-t="text" placeholder="${esc(f.ph || '')}">${esc(v)}</textarea></label>`;
-    case 'select': return `<label class="f"><span>${esc(f.l)}</span><select ${dp} data-t="select">${f.o.map(o => `<option value="${esc(o[0])}"${String(v == null ? '' : v) === String(o[0]) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+    case 'select': return `<label class="f"><span>${esc(f.l)}</span><select ${dp} data-t="select">${(typeof f.o === 'function' ? f.o(obj) : f.o).map(o => `<option value="${esc(o[0])}"${String(v == null ? '' : v) === String(o[0]) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`;
     case 'range': return `<label class="f rg"><span>${esc(f.l)}</span><output>${esc(v)}${esc(f.u)}</output><input type="range" ${dp} data-t="range" data-u="${esc(f.u)}" min="${f.min}" max="${f.max}" step="${f.step}" value="${esc(v)}"></label>`;
     case 'color': return `<label class="f"><span>${esc(f.l)}</span><input type="color" ${dp} data-t="text" value="${esc(v || '#8b7355')}"></label>`;
     case 'btn': return `<button class="addbtn" style="border-style:solid;margin:2px 0 14px" data-act="play">${esc(f.l)}</button>`;
@@ -3925,7 +4355,11 @@ const AJUSTES = [
   {k:'nombreInicio', t:'text', l:'Nombre de la página principal en el menú (si hay varias páginas)', ph:'Inicio', ayuda:'La página principal siempre está en la raíz de tu sitio. Este nombre es solo el texto de su pestaña en el menú; las demás páginas usan su propio nombre.'},
   {k:'navSecciones', t:'bool', l:'Con varias páginas: mostrar también en el menú las secciones de la página actual', ayuda:'Con varias páginas, el menú lista solo las páginas. Si lo activas, añade también como enlaces las secciones de la página que estás viendo.'},
   {t:'sep', l:'Paleta y composición'},
-  {k:'skin', t:'select', l:'Skin: aspecto completo (paleta, tipografías y estilo de un clic)', o:[['', '— Personalizado —']].concat(Object.entries(SI.SKINS).map(([k, v]) => [k, v.n])), ayuda:'Un skin es un paquete: paleta, pareja de tipografías, tamaño de títulos, efecto de los botones y modo oscuro. Si cambias después la paleta o la fuente a mano, pasa a «Personalizado» sin tocar lo demás. Cada cambio se puede deshacer.'},
+  {k:'skin', t:'select', l:'Skin: aspecto completo (paleta, tipografías y estilo de un clic)', o: st => [['', '— Personalizado —']].concat(Object.entries(SI.SKINS).map(([k, v]) => [k, v.n]), Object.entries(st.misSkins || {}).map(([k, v]) => [k, '★ ' + v.n])), ayuda:'Un skin es un paquete: paleta, pareja de tipografías, tamaño de títulos, efecto de los botones, modo oscuro, esquinas y densidad. Si cambias después la paleta o la fuente a mano, pasa a «Personalizado» sin tocar lo demás. Cada cambio se puede deshacer.'},
+  {t:'btn', act:'skinGuardar', l:'★ Guardar el aspecto actual como mi skin…'},
+  {t:'btn', act:'skinBorrar', l:'🗑 Eliminar este skin propio', si: st => !!(st.misSkins && st.misSkins[st.skin])},
+  {k:'esquinas', t:'select', l:'Forma de las esquinas (imágenes, tarjetas, botones, formularios)', o:SI.O_ESQUINAS, ayuda:'Rectas es el aire editorial clásico; Suaves y Muy redondeadas dan un tono más amable y de producto digital. Forma parte del skin.'},
+  {k:'densidad', t:'select', l:'Densidad: aire entre secciones', o:SI.O_DENSIDAD, ayuda:'Escala el espacio vertical de todas las secciones a la vez, respetando el espaciado que hayas puesto en cada una (Estilo → Espaciado).'},
   {k:'paleta', t:'select', l:'Paleta de colores del sitio', o:Object.entries(SI.PALETAS).map(([k, v]) => [k, v.n]), ayuda:'Cambia fondos, textos y acentos a la vez, con el contraste ya comprobado. Los degradados de las imágenes de ejemplo también se tiñen con la paleta.'},
   {k:'pareja', t:'select', l:'Pareja tipográfica lista (elige y se aplican las dos fuentes)', o:[['', '— Elegir una pareja —']].concat(Object.entries(SI.PAREJAS).map(([k, v]) => [k, v.n])), ayuda:'Elige una fuente de títulos y una de texto que ya funcionan bien juntas. Luego puedes cambiar cada una por separado en «Apariencia».'},
   {k:'titulosApretados', t:'bool', l:'Títulos compactos (tracking cerrado, interlineado ajustado)'},
@@ -3984,7 +4418,7 @@ const IC = {
   servicios:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
   estadisticas:'<path d="M5 20v-8M12 20V5M19 20v-5"/>',
   equipo:'<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.3"/><path d="M3 19c0-3.3 2.7-5 6-5s6 1.7 6 5M15.5 14.2c3 0 5.5 1.3 5.5 4.3"/>',
-  proceso:'<path d="M4 18h5v-5h5V8h6"/>', testimonios:'<path d="M4 5h16v11H9l-5 4z"/>',
+  proceso:'<path d="M4 18h5v-5h5V8h6"/>', linea_tiempo:'<path d="M12 3v18"/><circle cx="12" cy="7" r="2"/><circle cx="12" cy="15" r="2"/><path d="M14 7h6M4 15h6"/>', testimonios:'<path d="M4 5h16v11H9l-5 4z"/>',
   logos:'<circle cx="6" cy="12" r="2.5"/><rect x="11" y="9.5" width="5" height="5"/><path d="M19 9.5l2.5 5h-5z"/>',
   faq:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.6-2.5 2-2.5 4M12 17h.01"/>',
   contacto:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/>', mapa:'<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -4306,7 +4740,20 @@ $('ovIdi').addEventListener('click', ev => {
   else if (k === 'lim') { Object.keys(T).forEach(x => { if (!idiU.some(u => u.src === x)) delete T[x]; }); idiGuardar(); pintaIdiomas(); }
 });
 $('ovIdi').addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); $('ovIdi').classList.remove('on'); } });
-$('insp').addEventListener('click', ev => { if (ev.target.closest('[data-act="idiomas"]')) abrirIdiomas(); else if (ev.target.closest('[data-act="seo"]')) abrirSEO(); });
+$('insp').addEventListener('click', ev => {
+  if (ev.target.closest('[data-act="idiomas"]')) abrirIdiomas(); else if (ev.target.closest('[data-act="seo"]')) abrirSEO();
+  else if (ev.target.closest('[data-act="skinGuardar"]')) {
+    const n = (prompt('Nombre de tu skin (guarda paleta, tipografías, esquinas, densidad y efectos actuales):', 'Mi skin') || '').trim(); if (!n) return;
+    const id = SI.guardarMiSkin(S.sitio, n);
+    if (!id) { toast('Ya tienes 12 skins propios: elimina alguno para guardar otro'); return; }
+    commit(''); renderInspector(); toast('Skin «' + n + '» guardado. Lo verás en el desplegable con ★');
+  }
+  else if (ev.target.closest('[data-act="skinBorrar"]')) {
+    const k = S.sitio.skin, m = S.sitio.misSkins && S.sitio.misSkins[k]; if (!m) return;
+    if (!confirm('¿Eliminar tu skin «' + m.n + '»? El sitio conserva su aspecto actual, pero pasa a «Personalizado». Puedes deshacerlo con Ctrl+Z.')) return;
+    SI.borrarMiSkin(S.sitio, k); commit(''); renderAll(); renderInspector(); toast('Skin eliminado');
+  }
+});
 $('revX').onclick = () => $('ovRev').classList.remove('on');
 $('ovRev').addEventListener('click', ev => {
   if (ev.target === $('ovRev')) { $('ovRev').classList.remove('on'); return; }
@@ -4321,6 +4768,7 @@ let palSel = 0, palItems = [];
 function palAcciones(){ return [
   {n: 'SEO y exportar para buscadores', d: 'Descripciones, dirección web, hreflang y sitemap', i: 'search', f: abrirSEO},
   {n: 'Idiomas: traducir el sitio', d: 'Añade idiomas y traduce los textos', i: 'globe', f: abrirIdiomas},
+  {n: 'Versiones y copias de seguridad', d: 'Volver a una versión anterior, guardar una copia', i: 'check', f: () => abrirVersiones()},
   {n: 'Revisar la página', d: 'Contraste, imágenes, títulos', i: 'check', f: abrirRevision},
   {n: 'Vista previa', d: 'Abrir en otra pestaña', i: 'monitor', f: () => $('bPrev').click()},
   {n: 'Vista de escritorio', d: '', i: 'monitor', f: () => document.querySelector('[data-dev=""]').click()},
@@ -4827,11 +5275,11 @@ function onField(el){
   if (p === 'sitio.paleta' && SI.PALETAS[v]) { S.sitio.acento = SI.PALETAS[v].acento; }
   if (p === 'sitio.pareja' && SI.PAREJAS[v]) { S.sitio.fuente = SI.PAREJAS[v].fuente; S.sitio.fuenteTxt = SI.PAREJAS[v].fuenteTxt; }
   /* skin: se aplica de golpe (paleta, fuentes y ajustes de estilo). Si luego se cambia a mano la paleta o las fuentes, el sitio pasa a «Personalizado». */
-  if (p === 'sitio.skin') { if (SI.SKINS[v]) SI.aplicarSkin(S.sitio, v); }
-  else if (/^sitio\.(paleta|pareja|fuente|fuenteTxt)$/.test(p)) S.sitio.skin = '';
-  commit(/^sitio\.(skin|paleta|pareja|fuente|fuenteTxt)$/.test(p) ? '' : p);   // elecciones discretas: cada una es un paso de deshacer (sin fusionar con la anterior)
+  if (p === 'sitio.skin') { if (SI.skinDe(S.sitio, v)) SI.aplicarSkin(S.sitio, v); }
+  else if (/^sitio\.(paleta|pareja|fuente|fuenteTxt|esquinas|densidad)$/.test(p)) S.sitio.skin = '';
+  commit(/^sitio\.(skin|paleta|pareja|fuente|fuenteTxt|esquinas|densidad)$/.test(p) ? '' : p);   // elecciones discretas: cada una es un paso de deshacer (sin fusionar con la anterior)
   if (p === 'sitio.nombreInicio') renderPagebar();
-  if (/^sitio\.(skin|paleta|pareja|fuente|fuenteTxt)$/.test(p)) { renderAll(); renderInspector(); return; }
+  if (/^sitio\.(skin|paleta|pareja|fuente|fuenteTxt|esquinas|densidad)$/.test(p)) { renderAll(); renderInspector(); return; }
   if (p.startsWith('sitio.')) { renderAll(); }
   else { refreshComp(sel); if (leftTab === 'ca') renderLeft(); }
   if (p === 'e.fondo' || p === 'e.anim') renderInspector();
@@ -5218,20 +5666,28 @@ function zipBlob(files){
   return new Blob([...parts, ...cen, end], {type: 'application/zip'});
 }
 function descargaBlob(name, blob){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+let pubSrv = 'netlify';
+function pubPaso3(){
+  if (pubSrv === 'github') return `<b>Sube el contenido a GitHub y activa Pages.</b> Descomprime el .zip. En tu repositorio (público, o privado con plan de pago) pulsa <b>Add file → Upload files</b> y arrastra <i>el contenido</i> de la carpeta (no la carpeta). Luego, en <b>Settings → Pages</b>, elige <i>Deploy from a branch</i>, rama <code>main</code> y carpeta <code>/ (root)</code>. En uno o dos minutos estará en <code>usuario.github.io/repositorio</code>.<br><a class="pub-b" id="pubGo" href="https://github.com/new" target="_blank" rel="noopener">↗ Crear un repositorio</a>`;
+  if (pubSrv === 'cloudflare') return `<b>Crea un proyecto en Cloudflare Pages.</b> En <b>Workers &amp; Pages → Create → Pages → Upload assets</b> pon un nombre al proyecto y arrastra el .zip (o su carpeta descomprimida). Te da una dirección como <code>tu-sitio.pages.dev</code>; el archivo <code>_headers</code> del zip ya configura la caché.<br><a class="pub-b" id="pubGo" href="https://dash.cloudflare.com/?to=/:account/pages/new/provider/direct-upload" target="_blank" rel="noopener">↗ Abrir Cloudflare Pages</a>`;
+  return `<b>Abre el servicio gratuito y arrastra el .zip.</b> Netlify Drop publica sin instalar nada y te da una dirección pública como <code>tu-sitio.netlify.app</code>.<br><a class="pub-b" id="pubGo" href="https://app.netlify.com/drop" target="_blank" rel="noopener">↗ Abrir Netlify Drop</a>`;
+}
 function abrirPublicar(){
   volcar();
-  $('pubL').innerHTML = `<ol class="pub-pasos">
+  $('pubL').innerHTML = `<div class="pub-tabs" role="tablist" aria-label="Dónde publicar">${[['netlify', 'Netlify (el más fácil)'], ['github', 'GitHub Pages'], ['cloudflare', 'Cloudflare Pages']].map(([k, n]) => `<button role="tab" data-srv="${k}" aria-selected="${k === pubSrv}" class="${k === pubSrv ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <ol class="pub-pasos">
     <li><b>Escribe la dirección de tu web</b> (la definitiva, si ya la tienes): así Google sabrá cuál es la página original en cada idioma.<br><input id="pubUrl" class="pub-in" type="url" placeholder="https://www.tudominio.com (opcional ahora)" value="${esc(S.sitio.url || '')}"></li>
     <li><b>Descarga tu sitio optimizado.</b> Un <code>.zip</code> con una página real por cada página e idioma, con SEO incluido (títulos, descripciones, <code>hreflang</code>, sitemap y vista previa al compartir).<br><button class="pub-b" id="pubZip">⬇ Descargar sitio-seo.zip</button></li>
-    <li><b>Abre el servicio gratuito y arrastra el .zip.</b> Netlify Drop publica sin instalar nada y te da una dirección pública como <code>tu-sitio.netlify.app</code>.<br><a class="pub-b" id="pubGo" href="https://app.netlify.com/drop" target="_blank" rel="noopener">↗ Abrir Netlify Drop</a></li></ol>
-    <div class="pub-nota"><b>¿Por qué no es un solo clic?</b> Publicar necesita una cuenta de alojamiento tuya; el constructor no puede iniciar sesión por ti. Solo haces dos acciones: descargar y arrastrar.</div>
+    <li id="pubPaso3">${pubPaso3()}</li></ol>
+    <div class="pub-nota"><b>¿Por qué no es un solo clic?</b> Publicar necesita una cuenta de alojamiento tuya; el constructor no puede iniciar sesión por ti. Solo haces dos acciones: descargar y subir.</div>
+    <h4>Si algo no sale bien</h4>
+    <ul class="pub-otras pub-ul"><li><b>Se ve sin estilos o sin imágenes:</b> sube <i>todo</i> el contenido del zip, incluida la carpeta <code>assets</code>, y deja <code>index.html</code> en la raíz, no dentro de otra carpeta.</li><li><b>La portada sale pero las demás páginas dan «404»:</b> sube también las carpetas de cada página (<code>proyectos/</code>, <code>estudio/</code>…).</li><li><b>Google sigue mostrando la dirección antigua:</b> escribe arriba la dirección definitiva y vuelve a descargar el zip: el canonical y el sitemap se generan con ella.</li><li><b>Cambias algo y no se ve:</b> vuelve a descargar y a subir el zip, y recarga con <kbd>Ctrl</kbd>+<kbd>F5</kbd>.</li></ul>
     <h4>Después, para aparecer en Google</h4>
-    <p class="pub-otras">1) Da de alta tu dirección en <b>Google Search Console</b>. 2) Envía <code>sitemap.xml</code>. 3) Pulsa <b>«Solicitar indexación»</b> en la página principal. Puedes ver la puntuación SEO y optimizarla sola desde <b>Exportar → Exportar para buscadores</b>.</p>
-    <h4>Otras opciones</h4>
-    <p class="pub-otras"><b>Cloudflare Pages</b> y <b>GitHub Pages</b> también aceptan este contenido tal cual. Cada vez que cambies algo, vuelve a descargar y a subir. ¿Solo quieres un archivo? Usa «Descargar mi sitio».</p>`;
+    <p class="pub-otras">1) Da de alta tu dirección en <b>Google Search Console</b>. 2) Envía <code>sitemap.xml</code>. 3) Pulsa <b>«Solicitar indexación»</b> en la página principal. Puedes ver la puntuación SEO y optimizarla sola desde <b>Exportar → Exportar para buscadores</b>. ¿Solo quieres un archivo? Usa «Descargar mi sitio».</p>`;
   $('ovPub').classList.add('on');
   $('pubUrl').onchange = ev => { S.sitio.url = ev.target.value.trim(); commit('seo'); };
-  $('pubZip').onclick = async () => { if (await exportarSEOZip('sitio-seo.zip')) toast('sitio-seo.zip descargado: ahora arrástralo a Netlify Drop'); };
+  $('pubL').querySelector('.pub-tabs').onclick = ev => { const b = ev.target.closest('[data-srv]'); if (!b) return; pubSrv = b.dataset.srv; $('pubPaso3').innerHTML = pubPaso3(); $('pubL').querySelectorAll('.pub-tabs button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); }); };
+  $('pubZip').onclick = async () => { if (await exportarSEOZip('sitio-seo.zip')) toast('sitio-seo.zip descargado: ahora súbelo al servicio que elijas'); };
 }
 $('pubX').onclick = () => $('ovPub').classList.remove('on');
 $('ovPub').addEventListener('click', ev => { if (ev.target === $('ovPub')) $('ovPub').classList.remove('on'); });
@@ -5243,9 +5699,10 @@ document.querySelector('#ddEx .dd-menu').addEventListener('click', e => {
   if (k === 'seo') abrirSEO();
   else if (k === 'pub') abrirPublicar();
   else if (k === 'html') { toast('Preparando el sitio con sus tipografías…'); buildStandaloneAsync().then(r => { download('mi-portafolio.html', r.html, 'text/html'); toast(r.nota || 'Sitio descargado (tipografías incluidas)'); }); }
-  else if (k === 'json') { download('portafolio-datos.json', JSON.stringify(salida()), 'application/json'); toast('Datos descargados'); }
+  else if (k === 'ver') abrirVersiones();
+  else if (k === 'json') { download('portafolio-datos.json', JSON.stringify(salida()), 'application/json'); marcarCopia(); toast('Datos descargados'); }
   else if (k === 'import') $('fileJson').click();
-  else if (k === 'reset') { if (confirm('Se borrará todo tu contenido y empezarás con una página en blanco. Puedes deshacerlo con Ctrl+Z mientras no cierres el editor. ¿Continuar?')) { const d = SI.PLANTILLAS.blanco.make(); cargarPags(d); sel = null; commit(); renderAll(); renderInspector(); renderLeft(); renderPagebar(); } }
+  else if (k === 'reset') { if (confirm('Se borrará todo tu contenido y empezarás con una página en blanco. Puedes deshacerlo con Ctrl+Z mientras no cierres el editor. ¿Continuar?')) { guardarVersion('Antes de borrar todo', true); const d = SI.PLANTILLAS.blanco.make(); cargarPags(d); sel = null; commit(); renderAll(); renderInspector(); renderLeft(); renderPagebar(); } }
 });
 $('fileJson').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -5255,6 +5712,7 @@ $('fileJson').addEventListener('change', async e => {
     const descartados = SI.ultimosDescartados();       // componentes de un tipo que esta versión no conoce (archivo de otra versión o dañado)
     SI.externalizarMedia(d);
     if ((S.componentes.length || S.pags.length > 1) && !confirm('Esto reemplaza el contenido actual por el del archivo. ¿Continuar?')) return;
+    guardarVersion('Antes de importar un archivo', true);
     Object.assign(S.media, d.media); cargarPags(d); sel = null;
     commit(); renderAll(); renderInspector(); renderLeft(); renderPagebar();
     toast('Datos importados' + (descartados ? ' · ' + descartados + ' elemento' + (descartados > 1 ? 's' : '') + ' de un tipo desconocido no se importó' + (descartados > 1 ? 'aron' : '') : ''));
@@ -5272,6 +5730,89 @@ document.addEventListener('keydown', e => {
   else if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); del(sel); }
   else if (!typing && e.key === 'Escape') select(null);
 });
+
+/* ═══ versiones y copias de seguridad ═══
+   El proyecto vive solo en este navegador: se guardan versiones automáticas (cada ≥10 min con cambios, y antes de acciones que reemplazan contenido)
+   y manuales con nombre. Índice en la clave VER_IDX; cada versión en 'ver_<id>'. */
+const VER_IDX = 'portfolio_versiones', VER_MAX_AUTO = 8, VER_MAX_MAN = 15, VER_MAX_KB = 150 * 1024;
+let verBusy = Promise.resolve(), verUltima = 0;
+const verClon = d => (typeof structuredClone === 'function' ? structuredClone(d) : JSON.parse(JSON.stringify(d)));
+function verHash(d){ const j = JSON.stringify({s: d.sitio, c: d.componentes, p: d.paginas, m: Object.keys(d.media || {})}); let h = 5381; for (let i = 0; i < j.length; i++) h = ((h << 5) + h + j.charCodeAt(i)) | 0; return j.length + ':' + h; }
+async function verIndice(){ try { const x = await idbGet(VER_IDX); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
+function verVacio(d){ return !d.componentes.length && !(d.paginas || []).length; }
+/* La copia del estado se hace de forma síncrona (antes de cualquier await): así «antes de reemplazar» guarda lo anterior de verdad. */
+function guardarVersion(etiqueta, auto){
+  let d; try { d = verClon(salida()); } catch (e) { return Promise.resolve(null); }
+  if (verVacio(d)) return Promise.resolve(null);
+  const trabajo = verBusy.then(async () => {
+    const h = verHash(d); let idx = await verIndice();
+    if (auto && idx.length && idx[0].h === h) return null;
+    const id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const kb = Math.round((JSON.stringify({s: d.sitio, c: d.componentes, p: d.paginas}).length + Object.values(d.media || {}).reduce((a, b) => a + (b && b.length || 0), 0)) / 1024);
+    await idbSet('ver_' + id, d);
+    idx.unshift({id, t: Date.now(), etiqueta: etiqueta || 'Versión', auto: !!auto, h, paginas: (d.paginas || []).length + 1, kb});
+    const quitar = []; let na = 0, nm = 0;
+    idx = idx.filter(v => { if (v.auto ? ++na > VER_MAX_AUTO : ++nm > VER_MAX_MAN) { quitar.push(v); return false; } return true; });
+    let total = idx.reduce((a, v) => a + v.kb, 0);
+    while (total > VER_MAX_KB && idx.length > 1) { const v = idx.pop(); total -= v.kb; quitar.push(v); }
+    await idbSet(VER_IDX, idx);
+    for (const v of quitar) { try { await idbDel('ver_' + v.id); } catch (e) { } }
+    verUltima = Date.now(); return id;
+  }).catch(e => { console.error('versión', e); return null; });
+  verBusy = trabajo; return trabajo;
+}
+/* automática: tras un guardado, si pasaron ≥10 min desde la última versión; y al ocultar la pestaña */
+async function verAuto(minutos){
+  if (!verUltima) { const i = await verIndice(); verUltima = i.length ? i[0].t : 1; }
+  if (Date.now() - verUltima >= minutos * 60000) guardarVersion('Automática', true);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') verAuto(2); });
+function marcarCopia(){ try { localStorage.setItem('ultima_copia', String(Date.now())); } catch (e) { } }
+function fechaRel(t){ const m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'ahora mismo'; if (m < 60) return 'hace ' + m + ' min'; const h = Math.round(m / 60); if (h < 24) return 'hace ' + h + ' h'; const d = Math.round(h / 24); return d === 1 ? 'ayer' : 'hace ' + d + ' días'; }
+async function abrirVersiones(){
+  const idx = await verIndice(); let uc = 0; try { uc = Number(localStorage.getItem('ultima_copia')) || 0; } catch (e) { }
+  $('verSum').textContent = idx.length ? idx.length + (idx.length === 1 ? ' versión guardada' : ' versiones guardadas') : 'sin versiones aún';
+  $('verL').innerHTML = `<div class="ver-top"><p>Tu proyecto se guarda <b>solo en este navegador</b>: si borras los datos del sitio o cambias de ordenador, se pierde. Por eso se guardan versiones automáticas, pero lo más seguro es <b>descargar una copia</b> de vez en cuando.</p>
+    <div class="ver-bt"><button class="pri" id="verNueva">＋ Guardar versión ahora</button><button id="verJson">⬇ Descargar copia (.json)</button></div>
+    <p class="ver-uc ${uc && Date.now() - uc < 14 * 864e5 ? 'ok' : 'av'}">${uc ? 'Última copia descargada: ' + fechaRel(uc) + '.' : 'Aún no has descargado ninguna copia.'}</p></div>
+    ${idx.length ? '<ul class="ver-ul">' + idx.map(v => `<li data-id="${esc(v.id)}"><div><b>${esc(v.etiqueta)}</b>${v.auto ? '' : ' <i class="ver-m">con nombre</i>'}<small>${fechaRel(v.t)} · ${new Date(v.t).toLocaleString('es-ES', {dateStyle: 'medium', timeStyle: 'short'})} · ${v.paginas} ${v.paginas === 1 ? 'página' : 'páginas'} · ${v.kb > 1024 ? (v.kb / 1024).toFixed(1) + ' MB' : v.kb + ' KB'}</small></div><span><button data-v="rest">Restaurar</button><button data-v="desc" aria-label="Descargar esta versión">⬇</button><button data-v="del" class="dng" aria-label="Eliminar esta versión">✕</button></span></li>`).join('') + '</ul>' : '<div class="ok">Todavía no hay versiones. Se guardarán solas mientras editas, o pulsa «Guardar versión ahora».</div>'}`;
+  $('ovVer').classList.add('on');
+}
+$('verX').onclick = () => $('ovVer').classList.remove('on');
+$('ovVer').addEventListener('click', async ev => {
+  if (ev.target === $('ovVer')) { $('ovVer').classList.remove('on'); return; }
+  if (ev.target.closest('#verNueva')) {
+    const n = prompt('Nombre de esta versión (opcional):', ''); if (n === null) return;
+    await guardarVersion((n || '').trim().slice(0, 60) || 'Versión manual', false); toast('Versión guardada'); abrirVersiones(); return;
+  }
+  if (ev.target.closest('#verJson')) { download('portafolio-datos.json', JSON.stringify(salida()), 'application/json'); marcarCopia(); toast('Copia descargada'); abrirVersiones(); return; }
+  const b = ev.target.closest('[data-v]'); if (!b) return;
+  const id = b.closest('li').dataset.id, acc = b.dataset.v;
+  if (acc === 'del') { if (!confirm('¿Eliminar esta versión? No se puede deshacer.')) return; const idx = (await verIndice()).filter(v => v.id !== id); await idbSet(VER_IDX, idx); try { await idbDel('ver_' + id); } catch (e) { } abrirVersiones(); return; }
+  let d = null; try { d = await idbGet('ver_' + id); } catch (e) { }
+  if (!d) { alert('No se pudo leer esa versión.'); return; }
+  if (acc === 'desc') { download('portafolio-version.json', JSON.stringify(d), 'application/json'); marcarCopia(); return; }
+  if (!confirm('Se reemplazará tu contenido actual por esta versión. Antes se guarda una copia del estado actual, y además podrás deshacerlo con Ctrl+Z. ¿Restaurar?')) return;
+  await guardarVersion('Antes de restaurar', true);
+  const nd = SI.normalizar(d); SI.externalizarMedia(nd);
+  Object.assign(S.media, nd.media); cargarPags(nd); sel = null;
+  commit(); renderAll(); renderInspector(); renderLeft(); renderPagebar();
+  $('ovVer').classList.remove('on'); toast('Versión restaurada');
+});
+$('ovVer').addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); $('ovVer').classList.remove('on'); } });
+/* recordatorio de copia: como mucho una vez al día, tras 3 días de uso sin copia o 14 días desde la última */
+function recordarCopia(){
+  try {
+    const ahora = Date.now(), ini = Number(localStorage.getItem('inicio_uso')) || 0;
+    if (!ini) { localStorage.setItem('inicio_uso', String(ahora)); return; }
+    if (ahora - (Number(localStorage.getItem('copia_aviso')) || 0) < 864e5) return;
+    const uc = Number(localStorage.getItem('ultima_copia')) || 0;
+    if (uc ? ahora - uc < 14 * 864e5 : ahora - ini < 3 * 864e5) return;
+    if (!S.componentes.length && S.pags.length < 2) return;
+    localStorage.setItem('copia_aviso', String(ahora));
+    setTimeout(() => toast(uc ? 'Hace ' + Math.round((ahora - uc) / 864e5) + ' días que no descargas una copia. Exportar → Versiones y copias.' : 'Aún no has descargado una copia de tu proyecto. Exportar → Versiones y copias.'), 2500);
+  } catch (e) { }
+}
 
 /* ═══ arranque ═══ */
 (async function boot(){
@@ -5300,6 +5841,7 @@ document.addEventListener('keydown', e => {
     renderAll(); renderInspector(); renderLeft(); renderPagebar();
   }
   if (migrado) { toast('Tu contenido anterior se convirtió en elementos editables'); scheduleSave(); } else setStatus('Listo');
+  recordarCopia();
 })();
 
 
@@ -5434,7 +5976,7 @@ document.addEventListener('pointerdown', ev => { if (ev.target.closest && ev.tar
 setTimeout(() => { let visto = false; try { visto = localStorage.getItem('ayuda_vista') === '1'; } catch (e) { visto = true; } if (!visto && !$('tour').classList.contains('on')) { $('tourInv').classList.add('on'); marcarAyudaVista(); } }, 1500);
 
 /* Gancho solo para las pruebas automáticas (tests/run.js): da acceso de lectura a piezas internas del editor. No lo usa nada más. */
-window.__editor = { get S() { return S; }, iniciarTour, aplicarPlantilla, familiasUsadas, idbOpen, idbSet, KEY2 };
+window.__editor = { get S() { return S; }, guardarVersion, verIndice, recordarCopia, iniciarTour, aplicarPlantilla, familiasUsadas, idbOpen, idbSet, KEY2 };
 })();
 </script>
 </body>

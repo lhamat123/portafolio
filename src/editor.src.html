@@ -53,6 +53,10 @@ button{font-family:inherit;cursor:pointer}
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px 11px;background:var(--bg);border:1px solid transparent;border-radius:4px;cursor:grab;text-align:center;font-size:11px;line-height:1.25;user-select:none;transition:border-color .15s,background .15s,transform .15s}
 .tile:hover{border-color:var(--ac);background:#fbf7f0;transform:translateY(-1px)}
 .tile:active{cursor:grabbing}
+.tile,.ly-item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.t-ghost{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;background:var(--ink);color:#fff;font:600 12px/1 system-ui,sans-serif;padding:10px 14px;border-radius:6px;box-shadow:0 6px 22px rgba(0,0,0,.35);opacity:.94;white-space:nowrap}
+body.t-arrastrando,body.t-arrastrando *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
+#left,#left .ly-item,#left .tile{touch-action:pan-y}
 .tile .ti{font-size:21px;line-height:1}
 .hint{font-size:11px;color:var(--warm);line-height:1.6;margin:0 2px 10px}
 /* capas */
@@ -373,6 +377,10 @@ kbd{font:600 10px/1.4 inherit;border:1px solid var(--bd);border-bottom-width:2px
 .pub-pasos code,.pub-otras code{background:var(--cream);padding:1px 6px;border-radius:3px;font-size:12px}
 .pub-b{display:inline-block;margin-top:8px;border:1px solid var(--ink);background:var(--ink);color:#fff;padding:9px 16px;font-family:inherit;font-weight:500;font-size:12px;line-height:1;letter-spacing:.04em;border-radius:3px;cursor:pointer;text-decoration:none}.pub-b:hover{background:var(--ac);border-color:var(--ac)}
 .pub-nota{background:var(--cream);border:1px solid var(--bd);border-radius:4px;padding:12px 14px;font-size:12px;line-height:1.55;color:var(--warm)}.pub-nota b{color:var(--ink)}
+.ver-top p{font-size:12.5px;line-height:1.55;margin:0 0 10px}.ver-bt{display:flex;gap:8px;flex-wrap:wrap}.ver-bt button{border:1px solid var(--bd);background:#fff;padding:7px 14px;font:inherit;font-size:12px;border-radius:3px;cursor:pointer}.ver-bt .pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.ver-uc{font-size:12px;margin:10px 0 0}.ver-uc.ok{color:#2e6b3a}.ver-uc.av{color:#8a5a00}
+.ver-ul{list-style:none;margin:14px 0 0;padding:0}.ver-ul li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--bd)}.ver-ul b{font-size:13px}.ver-ul small{display:block;color:var(--warm);font-size:11.5px;margin-top:2px}.ver-m{font-style:normal;font-size:10px;background:#efe6d3;border-radius:3px;padding:1px 6px;margin-left:4px}.ver-ul span{display:flex;gap:5px;flex:none}.ver-ul button{border:1px solid var(--bd);background:#fff;padding:5px 10px;font:inherit;font-size:11.5px;border-radius:3px;cursor:pointer}.ver-ul button.dng:hover{background:#f6dcd6;border-color:#b3402a}
+.pub-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}.pub-tabs button{border:1px solid var(--bd);background:#fff;padding:6px 12px;font:inherit;font-size:12px;border-radius:14px;cursor:pointer}.pub-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.pub-ul{padding-left:18px}.pub-ul li{margin:4px 0}
 .pub-otras{font-size:12.5px;line-height:1.6;margin:6px 0 0}
 </style>
 </head>
@@ -408,6 +416,7 @@ kbd{font:600 10px/1.4 inherit;border:1px solid var(--bd);border-bottom-width:2px
       <button data-ex="pub"><b>Publicar en internet…</b><small>Te prepara el sitio listo y abre el servicio gratuito para subirlo en un paso</small></button>
       <button data-ex="seo"><b>Exportar para buscadores (SEO)…</b><small>Una página real por cada página e idioma, con sitemap y etiquetas hreflang</small></button>
       <button data-ex="html">Descargar mi sitio (un solo archivo HTML)<small>Lo abres con doble clic o lo subes a cualquier hosting</small></button>
+      <button data-ex="ver"><b>Versiones y copias…</b><small>Vuelve a una versión anterior o guarda una copia con nombre</small></button>
       <button data-ex="json">Descargar datos (.json)<small>Copia de seguridad de todo tu contenido</small></button>
       <button data-ex="import">Importar datos…<small>Un .json de este constructor o de la versión anterior</small></button>
       <hr>
@@ -438,6 +447,7 @@ kbd{font:600 10px/1.4 inherit;border:1px solid var(--bd);border-bottom-width:2px
 <div class="ov" id="ovIdi"><div class="rev idi" role="dialog" aria-label="Idiomas del sitio"><header><h3>Idiomas del sitio</h3><span id="idiSum"></span><button id="idiX" aria-label="Cerrar">&#10005;</button></header><div class="idi-top" id="idiTop"></div><div class="lst" id="idiL"></div></div></div>
 <div class="ov" id="ovSeo"><div class="rev idi" role="dialog" aria-label="SEO y buscadores"><header><h3>SEO y buscadores</h3><span>Para que te encuentren en Google, en cada idioma</span><button id="seoX" aria-label="Cerrar">&#10005;</button></header><div class="lst" id="seoL"></div></div></div>
 <div class="ov" id="ovRev"><div class="rev" role="dialog" aria-label="Revisión antes de publicar"><header><h3>Revisión antes de publicar</h3><span id="revSum"></span><button id="revX" aria-label="Cerrar">✕</button></header><div class="lst" id="revL"></div></div></div>
+<div class="ov" id="ovVer"><div class="rev idi" role="dialog" aria-label="Versiones y copias"><header><h3>Versiones y copias</h3><span id="verSum"></span><button id="verX" aria-label="Cerrar">✕</button></header><div class="lst" id="verL"></div></div></div>
 <datalist id="dlLinks"></datalist>
 <div id="toast"></div>
 <div id="tour" role="presentation"><div id="tourVeil"></div><div id="tourSpot"></div>
@@ -944,6 +954,7 @@ function idbOpen(){
   });
 }
 function idbGet(k){return idbOpen().then(db=>new Promise((res,rej)=>{const q=db.transaction('kv','readonly').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error);}));}
+function idbDel(k){return idbOpen().then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);}));}
 function idbSet(k,v){return idbOpen().then(db=>new Promise((res,rej)=>{const tx=db.transaction('kv','readwrite');tx.objectStore('kv').put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>rej(tx.error);}));}
 
 /* ═══ estado ═══ */
@@ -1006,6 +1017,7 @@ async function doSave(){
     try { if (!window._bcSync) window._bcSync = new BroadcastChannel('portfolio_sync'); window._bcSync.postMessage(Date.now()); } catch(e){}
     const kb = Object.values(S.media).reduce((a,b)=>a+b.length,0)/1024;
     setStatus('Guardado ✓' + (kb > 50 ? ' · ' + (kb/1024).toFixed(1) + ' MB' : '')); avisoGuardado = false;
+    verAuto(10);
   } catch(e) {
     console.error(e); setStatus('⚠ No se pudo guardar');
     /* el aviso sale una sola vez hasta que un guardado vuelva a funcionar (antes salía un alert en cada edición) */
@@ -1034,7 +1046,7 @@ const EDCSS = `
 .editing .cmp:hover>.ed-bar,.editing .cmp.sel>.ed-bar{display:flex}
 .ed-bar button,.ed-grip{width:28px;height:28px;border:0;border-radius:3px;background:transparent;color:#f5f2ed;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit}
 .ed-bar button:hover,.ed-grip:hover{background:#3a342b}
-.ed-grip{cursor:grab}
+.ed-grip{cursor:grab;touch-action:none}
 .c-hero>.ed-bar,.c-heroimg>.ed-bar,.c-hero>.ed-tag,.c-heroimg>.ed-tag{top:calc(var(--nav-h) + 8px)}
 .ed-empty{padding:90px 30px;text-align:center;color:#6b5a47;font-family:Montserrat,sans-serif}
 .ed-empty .big{font-size:46px;line-height:1;color:#c9b99a;margin-bottom:10px}
@@ -1134,17 +1146,19 @@ function playComp(id){
   if (!SI.reproducir(el)) toast('Este elemento no tiene animación de entrada ni título animado. Elige una en la pestaña Estilo.');
 }
 function aplicarPlantilla(k){
-  if ((S.componentes.length || S.pags.length > 1) && !confirm('Se reemplazará ' + (k === 'estudio' || k === 'artista' ? 'todo tu sitio' : 'esta página') + ' por la plantilla «' + SI.PLANTILLAS[k].n + '». Podrás deshacerlo con Ctrl+Z. ¿Continuar?')) return;
+  const _conf = (S.componentes.length || S.pags.length > 1);
+  if (_conf && !confirm('Se reemplazará ' + (k === 'estudio' || k === 'artista' ? 'todo tu sitio' : 'esta página') + ' por la plantilla «' + SI.PLANTILLAS[k].n + '». Podrás deshacerlo con Ctrl+Z. ¿Continuar?')) return;
+  if (_conf) guardarVersion('Antes de aplicar «' + SI.PLANTILLAS[k].n + '»', true);
   const d = SI.PLANTILLAS[k].make();
   const skinPrev = S.sitio && S.sitio.skin;               // el skin elegido es un aspecto global: sobrevive a la plantilla
   /* la plantilla trae su aspecto (paleta, fuentes…), pero nunca debe borrar lo que no es aspecto:
      dirección web, verificaciones, imagen social, redirecciones…; y en una plantilla de una sola página, también idiomas, traducciones y SEO */
-  const CLAVES_SEO = ['url','googleVerif','bingVerif','imagenSocial','imagenSocialAuto','redirecciones','slugsViejos'];
+  const CLAVES_SEO = ['misSkins','url','googleVerif','bingVerif','imagenSocial','imagenSocialAuto','redirecciones','slugsViejos'];
   const CLAVES_PAG = ['descripcion','tituloSEO','schema','idiomaBase','idiomas','traducciones','mapaPos','nombreInicio'];
   const conservar = (prev, claves) => claves.forEach(k => { if (prev && prev[k] !== undefined) S.sitio[k] = prev[k]; });
   if (d.paginas && d.paginas.length) { volcar(); const prev = S.sitio; cargarPags(d); conservar(prev, CLAVES_SEO); }       // plantilla de varias páginas: reemplaza todo el sitio
   else { if (!S.act) { const prev = S.sitio; S.sitio = d.sitio; conservar(prev, CLAVES_SEO.concat(CLAVES_PAG)); } S.componentes = d.componentes; volcar(); }
-  if (skinPrev && SI.SKINS[skinPrev] && !(d.sitio && d.sitio.skin)) SI.aplicarSkin(S.sitio, skinPrev);   // salvo que la plantilla traiga su propio skin
+  if (skinPrev && SI.skinDe(S.sitio, skinPrev) && !(d.sitio && d.sitio.skin)) SI.aplicarSkin(S.sitio, skinPrev);   // salvo que la plantilla traiga su propio skin
   sel = null;
   commit(); renderAll(); renderInspector(); renderLeft(); renderPagebar(); toast('Plantilla aplicada');
 }
@@ -1260,6 +1274,79 @@ $('left').addEventListener('drop', e => {
   if (d.kind === 'new') addComp(d.tipo, idx); else moveTo(d.id, idx);
 });
 
+/* ═══ arrastre táctil: el arrastre nativo (HTML5) no funciona de forma fiable con el dedo, así que con toque se usa un arrastre propio ═══
+   · Elementos (.tile) y capas (.ly-item): mantener pulsado ~⅓ de segundo y arrastrar (un deslizamiento rápido sigue desplazando el panel).
+   · Asa ⠿ de un bloque en el lienzo: arrastra al instante.
+   Se suelta sobre el lienzo (línea azul de destino) o sobre una capa. Un toque normal sigue añadiendo/seleccionando como siempre. */
+let tPtr = 'mouse', tD = null, tSuprime = 0;
+function tFuente(e){
+  const t = (e.composedPath && e.composedPath()[0]) || e.target; if (!t || !t.closest) return null;
+  const g = t.closest('[data-act="grip"]'); if (g) { const c = g.closest('.cmp'); return c ? {kind:'move', id:c.dataset.cid, nombre:'Mover bloque', ya:true} : null; }
+  if (t.closest('button,input,select,textarea,a')) return null;
+  const tile = t.closest('.tile'); if (tile) return {kind:'new', tipo:tile.dataset.tipo, nombre:tile.textContent.trim().slice(0, 26)};
+  const li = t.closest('.ly-item'); if (li) return {kind:'move', id:li.dataset.id, nombre:(li.querySelector('.ly-n') || li).textContent.trim().slice(0, 26)};
+  return null;
+}
+function tLimpiar(){
+  if (!tD) return; clearTimeout(tD.timer); clearInterval(tD.scr);
+  if (tD.ghost) tD.ghost.remove();
+  document.body.classList.remove('t-arrastrando'); tD = null;
+}
+function tPosicion(){
+  if (!tD || !tD.activo) return;
+  if (tD.ghost) tD.ghost.style.transform = `translate(${tD.x + 14}px,${tD.y - 40}px)`;
+  document.querySelectorAll('.dl-a,.dl-b').forEach(x => x.classList.remove('dl-a','dl-b'));
+  const r = cv.getBoundingClientRect();
+  if (tD.x >= r.left && tD.x <= r.right && tD.y >= r.top && tD.y <= r.bottom) { showLine(dropIndexAt(tD.y)); return; }
+  line.style.display = 'none';
+  const el = document.elementFromPoint(tD.x, tD.y), li = el && el.closest && el.closest('#left .ly-item');
+  if (li) { const rr = li.getBoundingClientRect(); li.classList.add(tD.y < rr.top + rr.height / 2 ? 'dl-b' : 'dl-a'); }
+}
+function tIniciar(){
+  if (!tD || tD.activo) return;
+  tD.activo = true; dragging = tD.kind === 'new' ? {kind:'new', tipo:tD.tipo} : {kind:'move', id:tD.id};
+  const g = document.createElement('div'); g.className = 't-ghost'; g.textContent = (tD.kind === 'new' ? '＋ ' : '⠿ ') + tD.nombre; document.body.appendChild(g); tD.ghost = g;
+  document.body.classList.add('t-arrastrando');
+  try { navigator.vibrate && navigator.vibrate(12); } catch (_) { }
+  tD.scr = setInterval(() => {            // desplazamiento automático del lienzo al acercarse a sus bordes
+    if (!tD) return; const r = cv.getBoundingClientRect();
+    if (tD.x < r.left || tD.x > r.right) return;
+    if (tD.y < r.top + 70 && tD.y >= r.top - 20) { cv.scrollTop -= 14; tPosicion(); } else if (tD.y > r.bottom - 70 && tD.y <= r.bottom + 20) { cv.scrollTop += 14; tPosicion(); }
+  }, 16);
+  tPosicion();
+}
+function tSoltar(){
+  const d = tD; if (!d || !d.activo) return;
+  const r = cv.getBoundingClientRect(); let idx = null;
+  if (d.x >= r.left && d.x <= r.right && d.y >= r.top && d.y <= r.bottom) idx = dropIndexAt(d.y);
+  else {
+    const el = document.elementFromPoint(d.x, d.y), li = el && el.closest && el.closest('#left .ly-item');
+    if (li) { const rr = li.getBoundingClientRect(); idx = idxOf(li.dataset.id); if (d.y >= rr.top + rr.height / 2) idx++; }
+  }
+  tSuprime = Date.now(); endDrag(); tLimpiar();
+  if (idx == null) { toast('Suéltalo sobre la página para colocarlo'); return; }
+  if (d.kind === 'new') addComp(d.tipo, idx); else moveTo(d.id, idx);
+}
+document.addEventListener('pointerdown', e => {
+  tPtr = e.pointerType || 'mouse';
+  if (e.pointerType !== 'touch' || tD) return;
+  const f = tFuente(e); if (!f) return;
+  tD = Object.assign({pid:e.pointerId, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, activo:false}, f);
+  tD.timer = setTimeout(tIniciar, f.ya ? 0 : 320);
+}, true);
+document.addEventListener('pointermove', e => {
+  if (!tD || e.pointerId !== tD.pid) return;
+  tD.x = e.clientX; tD.y = e.clientY;
+  if (!tD.activo) { if (Math.hypot(tD.x - tD.x0, tD.y - tD.y0) > 9) tLimpiar(); return; }   // se movió antes de tiempo: es un desplazamiento normal
+  tPosicion();
+}, true);
+document.addEventListener('pointerup', e => { if (!tD || e.pointerId !== tD.pid) return; if (tD.activo) tSoltar(); else tLimpiar(); }, true);
+document.addEventListener('pointercancel', e => { if (!tD || e.pointerId !== tD.pid) return; if (tD.activo) { endDrag(); tSuprime = Date.now(); } tLimpiar(); }, true);
+document.addEventListener('touchmove', e => { if (tD && tD.activo && e.cancelable) e.preventDefault(); }, {passive:false, capture:true});
+document.addEventListener('contextmenu', e => { if (tD || tPtr === 'touch') { const t = (e.composedPath && e.composedPath()[0]) || e.target; if (t && t.closest && t.closest('.tile,.ly-item,[data-act="grip"]')) e.preventDefault(); } }, true);
+document.addEventListener('click', e => { if (Date.now() - tSuprime < 500) { e.preventDefault(); e.stopPropagation(); } }, true);
+document.addEventListener('dragstart', e => { if (tPtr === 'touch') { e.preventDefault(); e.stopPropagation(); } }, true);
+
 /* ═══ inspector (formularios generados desde el registro de componentes) ═══ */
 function getPath(obj, path){ return path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj); }
 function setPath(obj, path, v){ const ks = path.split('.'); const last = ks.pop(); const t = ks.reduce((o, k) => o[k], obj); t[last] = v; }
@@ -1272,7 +1359,7 @@ function campoHTML(f, obj, path){
 }
 function campoHTML0(f, obj, path){
   if (f.t === 'sep') return `<div class="f-sep">${esc(f.l)}</div>`;
-  if (f.t === 'btn') return `<button type="button" class="btn-idi" data-act="${esc(f.act)}">${esc(f.l)}</button>`;
+  if (f.t === 'btn') return f.si && !f.si(obj) ? '' : `<button type="button" class="btn-idi" data-act="${esc(f.act)}">${esc(f.l)}</button>`;
   if (f.si && !f.si(obj)) return '';
   const p = path + '.' + f.k, v = obj[f.k];
   const dp = `data-p="${esc(p)}"`;
@@ -1283,7 +1370,7 @@ function campoHTML0(f, obj, path){
           if (lk) return `<div class="f lk"><span>${esc(f.l)}</span><div class="lkrow"><input type="hidden" ${dp} data-t="text" value="${esc(v)}"><button type="button" class="lkb${!v || v === '#' ? ' vacio' : ''}" data-lkp="${esc(p)}" title="Elegir a dónde lleva este enlace">${esc(describirEnlace(v))}<i>▾</i></button><button type="button" class="mira" data-mira="${esc(p)}" title="Mirilla: arrastra hasta una pestaña de página (arriba) o hasta una sección para crear el enlace">◎</button></div></div>`;
           return `<label class="f"><span>${esc(f.l)}</span><input type="${f.date ? 'date' : 'text'}" ${dp} data-t="text" value="${esc(v)}" placeholder="${esc(f.ph || '')}"></label>`; })();
     case 'area': return `<label class="f"><span>${esc(f.l)}</span><textarea rows="${f.rows || 4}" class="${f.mono ? 'mono' : ''}" ${dp} data-t="text" placeholder="${esc(f.ph || '')}">${esc(v)}</textarea></label>`;
-    case 'select': return `<label class="f"><span>${esc(f.l)}</span><select ${dp} data-t="select">${f.o.map(o => `<option value="${esc(o[0])}"${String(v == null ? '' : v) === String(o[0]) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`;
+    case 'select': return `<label class="f"><span>${esc(f.l)}</span><select ${dp} data-t="select">${(typeof f.o === 'function' ? f.o(obj) : f.o).map(o => `<option value="${esc(o[0])}"${String(v == null ? '' : v) === String(o[0]) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`;
     case 'range': return `<label class="f rg"><span>${esc(f.l)}</span><output>${esc(v)}${esc(f.u)}</output><input type="range" ${dp} data-t="range" data-u="${esc(f.u)}" min="${f.min}" max="${f.max}" step="${f.step}" value="${esc(v)}"></label>`;
     case 'color': return `<label class="f"><span>${esc(f.l)}</span><input type="color" ${dp} data-t="text" value="${esc(v || '#8b7355')}"></label>`;
     case 'btn': return `<button class="addbtn" style="border-style:solid;margin:2px 0 14px" data-act="play">${esc(f.l)}</button>`;
@@ -1319,7 +1406,11 @@ const AJUSTES = [
   {k:'nombreInicio', t:'text', l:'Nombre de la página principal en el menú (si hay varias páginas)', ph:'Inicio', ayuda:'La página principal siempre está en la raíz de tu sitio. Este nombre es solo el texto de su pestaña en el menú; las demás páginas usan su propio nombre.'},
   {k:'navSecciones', t:'bool', l:'Con varias páginas: mostrar también en el menú las secciones de la página actual', ayuda:'Con varias páginas, el menú lista solo las páginas. Si lo activas, añade también como enlaces las secciones de la página que estás viendo.'},
   {t:'sep', l:'Paleta y composición'},
-  {k:'skin', t:'select', l:'Skin: aspecto completo (paleta, tipografías y estilo de un clic)', o:[['', '— Personalizado —']].concat(Object.entries(SI.SKINS).map(([k, v]) => [k, v.n])), ayuda:'Un skin es un paquete: paleta, pareja de tipografías, tamaño de títulos, efecto de los botones y modo oscuro. Si cambias después la paleta o la fuente a mano, pasa a «Personalizado» sin tocar lo demás. Cada cambio se puede deshacer.'},
+  {k:'skin', t:'select', l:'Skin: aspecto completo (paleta, tipografías y estilo de un clic)', o: st => [['', '— Personalizado —']].concat(Object.entries(SI.SKINS).map(([k, v]) => [k, v.n]), Object.entries(st.misSkins || {}).map(([k, v]) => [k, '★ ' + v.n])), ayuda:'Un skin es un paquete: paleta, pareja de tipografías, tamaño de títulos, efecto de los botones, modo oscuro, esquinas y densidad. Si cambias después la paleta o la fuente a mano, pasa a «Personalizado» sin tocar lo demás. Cada cambio se puede deshacer.'},
+  {t:'btn', act:'skinGuardar', l:'★ Guardar el aspecto actual como mi skin…'},
+  {t:'btn', act:'skinBorrar', l:'🗑 Eliminar este skin propio', si: st => !!(st.misSkins && st.misSkins[st.skin])},
+  {k:'esquinas', t:'select', l:'Forma de las esquinas (imágenes, tarjetas, botones, formularios)', o:SI.O_ESQUINAS, ayuda:'Rectas es el aire editorial clásico; Suaves y Muy redondeadas dan un tono más amable y de producto digital. Forma parte del skin.'},
+  {k:'densidad', t:'select', l:'Densidad: aire entre secciones', o:SI.O_DENSIDAD, ayuda:'Escala el espacio vertical de todas las secciones a la vez, respetando el espaciado que hayas puesto en cada una (Estilo → Espaciado).'},
   {k:'paleta', t:'select', l:'Paleta de colores del sitio', o:Object.entries(SI.PALETAS).map(([k, v]) => [k, v.n]), ayuda:'Cambia fondos, textos y acentos a la vez, con el contraste ya comprobado. Los degradados de las imágenes de ejemplo también se tiñen con la paleta.'},
   {k:'pareja', t:'select', l:'Pareja tipográfica lista (elige y se aplican las dos fuentes)', o:[['', '— Elegir una pareja —']].concat(Object.entries(SI.PAREJAS).map(([k, v]) => [k, v.n])), ayuda:'Elige una fuente de títulos y una de texto que ya funcionan bien juntas. Luego puedes cambiar cada una por separado en «Apariencia».'},
   {k:'titulosApretados', t:'bool', l:'Títulos compactos (tracking cerrado, interlineado ajustado)'},
@@ -1378,7 +1469,7 @@ const IC = {
   servicios:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>',
   estadisticas:'<path d="M5 20v-8M12 20V5M19 20v-5"/>',
   equipo:'<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.3"/><path d="M3 19c0-3.3 2.7-5 6-5s6 1.7 6 5M15.5 14.2c3 0 5.5 1.3 5.5 4.3"/>',
-  proceso:'<path d="M4 18h5v-5h5V8h6"/>', testimonios:'<path d="M4 5h16v11H9l-5 4z"/>',
+  proceso:'<path d="M4 18h5v-5h5V8h6"/>', linea_tiempo:'<path d="M12 3v18"/><circle cx="12" cy="7" r="2"/><circle cx="12" cy="15" r="2"/><path d="M14 7h6M4 15h6"/>', testimonios:'<path d="M4 5h16v11H9l-5 4z"/>',
   logos:'<circle cx="6" cy="12" r="2.5"/><rect x="11" y="9.5" width="5" height="5"/><path d="M19 9.5l2.5 5h-5z"/>',
   faq:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 115 0c0 1.6-2.5 2-2.5 4M12 17h.01"/>',
   contacto:'<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/>', mapa:'<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
@@ -1700,7 +1791,20 @@ $('ovIdi').addEventListener('click', ev => {
   else if (k === 'lim') { Object.keys(T).forEach(x => { if (!idiU.some(u => u.src === x)) delete T[x]; }); idiGuardar(); pintaIdiomas(); }
 });
 $('ovIdi').addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); $('ovIdi').classList.remove('on'); } });
-$('insp').addEventListener('click', ev => { if (ev.target.closest('[data-act="idiomas"]')) abrirIdiomas(); else if (ev.target.closest('[data-act="seo"]')) abrirSEO(); });
+$('insp').addEventListener('click', ev => {
+  if (ev.target.closest('[data-act="idiomas"]')) abrirIdiomas(); else if (ev.target.closest('[data-act="seo"]')) abrirSEO();
+  else if (ev.target.closest('[data-act="skinGuardar"]')) {
+    const n = (prompt('Nombre de tu skin (guarda paleta, tipografías, esquinas, densidad y efectos actuales):', 'Mi skin') || '').trim(); if (!n) return;
+    const id = SI.guardarMiSkin(S.sitio, n);
+    if (!id) { toast('Ya tienes 12 skins propios: elimina alguno para guardar otro'); return; }
+    commit(''); renderInspector(); toast('Skin «' + n + '» guardado. Lo verás en el desplegable con ★');
+  }
+  else if (ev.target.closest('[data-act="skinBorrar"]')) {
+    const k = S.sitio.skin, m = S.sitio.misSkins && S.sitio.misSkins[k]; if (!m) return;
+    if (!confirm('¿Eliminar tu skin «' + m.n + '»? El sitio conserva su aspecto actual, pero pasa a «Personalizado». Puedes deshacerlo con Ctrl+Z.')) return;
+    SI.borrarMiSkin(S.sitio, k); commit(''); renderAll(); renderInspector(); toast('Skin eliminado');
+  }
+});
 $('revX').onclick = () => $('ovRev').classList.remove('on');
 $('ovRev').addEventListener('click', ev => {
   if (ev.target === $('ovRev')) { $('ovRev').classList.remove('on'); return; }
@@ -1715,6 +1819,7 @@ let palSel = 0, palItems = [];
 function palAcciones(){ return [
   {n: 'SEO y exportar para buscadores', d: 'Descripciones, dirección web, hreflang y sitemap', i: 'search', f: abrirSEO},
   {n: 'Idiomas: traducir el sitio', d: 'Añade idiomas y traduce los textos', i: 'globe', f: abrirIdiomas},
+  {n: 'Versiones y copias de seguridad', d: 'Volver a una versión anterior, guardar una copia', i: 'check', f: () => abrirVersiones()},
   {n: 'Revisar la página', d: 'Contraste, imágenes, títulos', i: 'check', f: abrirRevision},
   {n: 'Vista previa', d: 'Abrir en otra pestaña', i: 'monitor', f: () => $('bPrev').click()},
   {n: 'Vista de escritorio', d: '', i: 'monitor', f: () => document.querySelector('[data-dev=""]').click()},
@@ -2221,11 +2326,11 @@ function onField(el){
   if (p === 'sitio.paleta' && SI.PALETAS[v]) { S.sitio.acento = SI.PALETAS[v].acento; }
   if (p === 'sitio.pareja' && SI.PAREJAS[v]) { S.sitio.fuente = SI.PAREJAS[v].fuente; S.sitio.fuenteTxt = SI.PAREJAS[v].fuenteTxt; }
   /* skin: se aplica de golpe (paleta, fuentes y ajustes de estilo). Si luego se cambia a mano la paleta o las fuentes, el sitio pasa a «Personalizado». */
-  if (p === 'sitio.skin') { if (SI.SKINS[v]) SI.aplicarSkin(S.sitio, v); }
-  else if (/^sitio\.(paleta|pareja|fuente|fuenteTxt)$/.test(p)) S.sitio.skin = '';
-  commit(/^sitio\.(skin|paleta|pareja|fuente|fuenteTxt)$/.test(p) ? '' : p);   // elecciones discretas: cada una es un paso de deshacer (sin fusionar con la anterior)
+  if (p === 'sitio.skin') { if (SI.skinDe(S.sitio, v)) SI.aplicarSkin(S.sitio, v); }
+  else if (/^sitio\.(paleta|pareja|fuente|fuenteTxt|esquinas|densidad)$/.test(p)) S.sitio.skin = '';
+  commit(/^sitio\.(skin|paleta|pareja|fuente|fuenteTxt|esquinas|densidad)$/.test(p) ? '' : p);   // elecciones discretas: cada una es un paso de deshacer (sin fusionar con la anterior)
   if (p === 'sitio.nombreInicio') renderPagebar();
-  if (/^sitio\.(skin|paleta|pareja|fuente|fuenteTxt)$/.test(p)) { renderAll(); renderInspector(); return; }
+  if (/^sitio\.(skin|paleta|pareja|fuente|fuenteTxt|esquinas|densidad)$/.test(p)) { renderAll(); renderInspector(); return; }
   if (p.startsWith('sitio.')) { renderAll(); }
   else { refreshComp(sel); if (leftTab === 'ca') renderLeft(); }
   if (p === 'e.fondo' || p === 'e.anim') renderInspector();
@@ -2612,20 +2717,28 @@ function zipBlob(files){
   return new Blob([...parts, ...cen, end], {type: 'application/zip'});
 }
 function descargaBlob(name, blob){ const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+let pubSrv = 'netlify';
+function pubPaso3(){
+  if (pubSrv === 'github') return `<b>Sube el contenido a GitHub y activa Pages.</b> Descomprime el .zip. En tu repositorio (público, o privado con plan de pago) pulsa <b>Add file → Upload files</b> y arrastra <i>el contenido</i> de la carpeta (no la carpeta). Luego, en <b>Settings → Pages</b>, elige <i>Deploy from a branch</i>, rama <code>main</code> y carpeta <code>/ (root)</code>. En uno o dos minutos estará en <code>usuario.github.io/repositorio</code>.<br><a class="pub-b" id="pubGo" href="https://github.com/new" target="_blank" rel="noopener">↗ Crear un repositorio</a>`;
+  if (pubSrv === 'cloudflare') return `<b>Crea un proyecto en Cloudflare Pages.</b> En <b>Workers &amp; Pages → Create → Pages → Upload assets</b> pon un nombre al proyecto y arrastra el .zip (o su carpeta descomprimida). Te da una dirección como <code>tu-sitio.pages.dev</code>; el archivo <code>_headers</code> del zip ya configura la caché.<br><a class="pub-b" id="pubGo" href="https://dash.cloudflare.com/?to=/:account/pages/new/provider/direct-upload" target="_blank" rel="noopener">↗ Abrir Cloudflare Pages</a>`;
+  return `<b>Abre el servicio gratuito y arrastra el .zip.</b> Netlify Drop publica sin instalar nada y te da una dirección pública como <code>tu-sitio.netlify.app</code>.<br><a class="pub-b" id="pubGo" href="https://app.netlify.com/drop" target="_blank" rel="noopener">↗ Abrir Netlify Drop</a>`;
+}
 function abrirPublicar(){
   volcar();
-  $('pubL').innerHTML = `<ol class="pub-pasos">
+  $('pubL').innerHTML = `<div class="pub-tabs" role="tablist" aria-label="Dónde publicar">${[['netlify', 'Netlify (el más fácil)'], ['github', 'GitHub Pages'], ['cloudflare', 'Cloudflare Pages']].map(([k, n]) => `<button role="tab" data-srv="${k}" aria-selected="${k === pubSrv}" class="${k === pubSrv ? 'on' : ''}">${n}</button>`).join('')}</div>
+    <ol class="pub-pasos">
     <li><b>Escribe la dirección de tu web</b> (la definitiva, si ya la tienes): así Google sabrá cuál es la página original en cada idioma.<br><input id="pubUrl" class="pub-in" type="url" placeholder="https://www.tudominio.com (opcional ahora)" value="${esc(S.sitio.url || '')}"></li>
     <li><b>Descarga tu sitio optimizado.</b> Un <code>.zip</code> con una página real por cada página e idioma, con SEO incluido (títulos, descripciones, <code>hreflang</code>, sitemap y vista previa al compartir).<br><button class="pub-b" id="pubZip">⬇ Descargar sitio-seo.zip</button></li>
-    <li><b>Abre el servicio gratuito y arrastra el .zip.</b> Netlify Drop publica sin instalar nada y te da una dirección pública como <code>tu-sitio.netlify.app</code>.<br><a class="pub-b" id="pubGo" href="https://app.netlify.com/drop" target="_blank" rel="noopener">↗ Abrir Netlify Drop</a></li></ol>
-    <div class="pub-nota"><b>¿Por qué no es un solo clic?</b> Publicar necesita una cuenta de alojamiento tuya; el constructor no puede iniciar sesión por ti. Solo haces dos acciones: descargar y arrastrar.</div>
+    <li id="pubPaso3">${pubPaso3()}</li></ol>
+    <div class="pub-nota"><b>¿Por qué no es un solo clic?</b> Publicar necesita una cuenta de alojamiento tuya; el constructor no puede iniciar sesión por ti. Solo haces dos acciones: descargar y subir.</div>
+    <h4>Si algo no sale bien</h4>
+    <ul class="pub-otras pub-ul"><li><b>Se ve sin estilos o sin imágenes:</b> sube <i>todo</i> el contenido del zip, incluida la carpeta <code>assets</code>, y deja <code>index.html</code> en la raíz, no dentro de otra carpeta.</li><li><b>La portada sale pero las demás páginas dan «404»:</b> sube también las carpetas de cada página (<code>proyectos/</code>, <code>estudio/</code>…).</li><li><b>Google sigue mostrando la dirección antigua:</b> escribe arriba la dirección definitiva y vuelve a descargar el zip: el canonical y el sitemap se generan con ella.</li><li><b>Cambias algo y no se ve:</b> vuelve a descargar y a subir el zip, y recarga con <kbd>Ctrl</kbd>+<kbd>F5</kbd>.</li></ul>
     <h4>Después, para aparecer en Google</h4>
-    <p class="pub-otras">1) Da de alta tu dirección en <b>Google Search Console</b>. 2) Envía <code>sitemap.xml</code>. 3) Pulsa <b>«Solicitar indexación»</b> en la página principal. Puedes ver la puntuación SEO y optimizarla sola desde <b>Exportar → Exportar para buscadores</b>.</p>
-    <h4>Otras opciones</h4>
-    <p class="pub-otras"><b>Cloudflare Pages</b> y <b>GitHub Pages</b> también aceptan este contenido tal cual. Cada vez que cambies algo, vuelve a descargar y a subir. ¿Solo quieres un archivo? Usa «Descargar mi sitio».</p>`;
+    <p class="pub-otras">1) Da de alta tu dirección en <b>Google Search Console</b>. 2) Envía <code>sitemap.xml</code>. 3) Pulsa <b>«Solicitar indexación»</b> en la página principal. Puedes ver la puntuación SEO y optimizarla sola desde <b>Exportar → Exportar para buscadores</b>. ¿Solo quieres un archivo? Usa «Descargar mi sitio».</p>`;
   $('ovPub').classList.add('on');
   $('pubUrl').onchange = ev => { S.sitio.url = ev.target.value.trim(); commit('seo'); };
-  $('pubZip').onclick = async () => { if (await exportarSEOZip('sitio-seo.zip')) toast('sitio-seo.zip descargado: ahora arrástralo a Netlify Drop'); };
+  $('pubL').querySelector('.pub-tabs').onclick = ev => { const b = ev.target.closest('[data-srv]'); if (!b) return; pubSrv = b.dataset.srv; $('pubPaso3').innerHTML = pubPaso3(); $('pubL').querySelectorAll('.pub-tabs button').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); }); };
+  $('pubZip').onclick = async () => { if (await exportarSEOZip('sitio-seo.zip')) toast('sitio-seo.zip descargado: ahora súbelo al servicio que elijas'); };
 }
 $('pubX').onclick = () => $('ovPub').classList.remove('on');
 $('ovPub').addEventListener('click', ev => { if (ev.target === $('ovPub')) $('ovPub').classList.remove('on'); });
@@ -2637,9 +2750,10 @@ document.querySelector('#ddEx .dd-menu').addEventListener('click', e => {
   if (k === 'seo') abrirSEO();
   else if (k === 'pub') abrirPublicar();
   else if (k === 'html') { toast('Preparando el sitio con sus tipografías…'); buildStandaloneAsync().then(r => { download('mi-portafolio.html', r.html, 'text/html'); toast(r.nota || 'Sitio descargado (tipografías incluidas)'); }); }
-  else if (k === 'json') { download('portafolio-datos.json', JSON.stringify(salida()), 'application/json'); toast('Datos descargados'); }
+  else if (k === 'ver') abrirVersiones();
+  else if (k === 'json') { download('portafolio-datos.json', JSON.stringify(salida()), 'application/json'); marcarCopia(); toast('Datos descargados'); }
   else if (k === 'import') $('fileJson').click();
-  else if (k === 'reset') { if (confirm('Se borrará todo tu contenido y empezarás con una página en blanco. Puedes deshacerlo con Ctrl+Z mientras no cierres el editor. ¿Continuar?')) { const d = SI.PLANTILLAS.blanco.make(); cargarPags(d); sel = null; commit(); renderAll(); renderInspector(); renderLeft(); renderPagebar(); } }
+  else if (k === 'reset') { if (confirm('Se borrará todo tu contenido y empezarás con una página en blanco. Puedes deshacerlo con Ctrl+Z mientras no cierres el editor. ¿Continuar?')) { guardarVersion('Antes de borrar todo', true); const d = SI.PLANTILLAS.blanco.make(); cargarPags(d); sel = null; commit(); renderAll(); renderInspector(); renderLeft(); renderPagebar(); } }
 });
 $('fileJson').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -2649,6 +2763,7 @@ $('fileJson').addEventListener('change', async e => {
     const descartados = SI.ultimosDescartados();       // componentes de un tipo que esta versión no conoce (archivo de otra versión o dañado)
     SI.externalizarMedia(d);
     if ((S.componentes.length || S.pags.length > 1) && !confirm('Esto reemplaza el contenido actual por el del archivo. ¿Continuar?')) return;
+    guardarVersion('Antes de importar un archivo', true);
     Object.assign(S.media, d.media); cargarPags(d); sel = null;
     commit(); renderAll(); renderInspector(); renderLeft(); renderPagebar();
     toast('Datos importados' + (descartados ? ' · ' + descartados + ' elemento' + (descartados > 1 ? 's' : '') + ' de un tipo desconocido no se importó' + (descartados > 1 ? 'aron' : '') : ''));
@@ -2666,6 +2781,89 @@ document.addEventListener('keydown', e => {
   else if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); del(sel); }
   else if (!typing && e.key === 'Escape') select(null);
 });
+
+/* ═══ versiones y copias de seguridad ═══
+   El proyecto vive solo en este navegador: se guardan versiones automáticas (cada ≥10 min con cambios, y antes de acciones que reemplazan contenido)
+   y manuales con nombre. Índice en la clave VER_IDX; cada versión en 'ver_<id>'. */
+const VER_IDX = 'portfolio_versiones', VER_MAX_AUTO = 8, VER_MAX_MAN = 15, VER_MAX_KB = 150 * 1024;
+let verBusy = Promise.resolve(), verUltima = 0;
+const verClon = d => (typeof structuredClone === 'function' ? structuredClone(d) : JSON.parse(JSON.stringify(d)));
+function verHash(d){ const j = JSON.stringify({s: d.sitio, c: d.componentes, p: d.paginas, m: Object.keys(d.media || {})}); let h = 5381; for (let i = 0; i < j.length; i++) h = ((h << 5) + h + j.charCodeAt(i)) | 0; return j.length + ':' + h; }
+async function verIndice(){ try { const x = await idbGet(VER_IDX); return Array.isArray(x) ? x : []; } catch (e) { return []; } }
+function verVacio(d){ return !d.componentes.length && !(d.paginas || []).length; }
+/* La copia del estado se hace de forma síncrona (antes de cualquier await): así «antes de reemplazar» guarda lo anterior de verdad. */
+function guardarVersion(etiqueta, auto){
+  let d; try { d = verClon(salida()); } catch (e) { return Promise.resolve(null); }
+  if (verVacio(d)) return Promise.resolve(null);
+  const trabajo = verBusy.then(async () => {
+    const h = verHash(d); let idx = await verIndice();
+    if (auto && idx.length && idx[0].h === h) return null;
+    const id = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const kb = Math.round((JSON.stringify({s: d.sitio, c: d.componentes, p: d.paginas}).length + Object.values(d.media || {}).reduce((a, b) => a + (b && b.length || 0), 0)) / 1024);
+    await idbSet('ver_' + id, d);
+    idx.unshift({id, t: Date.now(), etiqueta: etiqueta || 'Versión', auto: !!auto, h, paginas: (d.paginas || []).length + 1, kb});
+    const quitar = []; let na = 0, nm = 0;
+    idx = idx.filter(v => { if (v.auto ? ++na > VER_MAX_AUTO : ++nm > VER_MAX_MAN) { quitar.push(v); return false; } return true; });
+    let total = idx.reduce((a, v) => a + v.kb, 0);
+    while (total > VER_MAX_KB && idx.length > 1) { const v = idx.pop(); total -= v.kb; quitar.push(v); }
+    await idbSet(VER_IDX, idx);
+    for (const v of quitar) { try { await idbDel('ver_' + v.id); } catch (e) { } }
+    verUltima = Date.now(); return id;
+  }).catch(e => { console.error('versión', e); return null; });
+  verBusy = trabajo; return trabajo;
+}
+/* automática: tras un guardado, si pasaron ≥10 min desde la última versión; y al ocultar la pestaña */
+async function verAuto(minutos){
+  if (!verUltima) { const i = await verIndice(); verUltima = i.length ? i[0].t : 1; }
+  if (Date.now() - verUltima >= minutos * 60000) guardarVersion('Automática', true);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') verAuto(2); });
+function marcarCopia(){ try { localStorage.setItem('ultima_copia', String(Date.now())); } catch (e) { } }
+function fechaRel(t){ const m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'ahora mismo'; if (m < 60) return 'hace ' + m + ' min'; const h = Math.round(m / 60); if (h < 24) return 'hace ' + h + ' h'; const d = Math.round(h / 24); return d === 1 ? 'ayer' : 'hace ' + d + ' días'; }
+async function abrirVersiones(){
+  const idx = await verIndice(); let uc = 0; try { uc = Number(localStorage.getItem('ultima_copia')) || 0; } catch (e) { }
+  $('verSum').textContent = idx.length ? idx.length + (idx.length === 1 ? ' versión guardada' : ' versiones guardadas') : 'sin versiones aún';
+  $('verL').innerHTML = `<div class="ver-top"><p>Tu proyecto se guarda <b>solo en este navegador</b>: si borras los datos del sitio o cambias de ordenador, se pierde. Por eso se guardan versiones automáticas, pero lo más seguro es <b>descargar una copia</b> de vez en cuando.</p>
+    <div class="ver-bt"><button class="pri" id="verNueva">＋ Guardar versión ahora</button><button id="verJson">⬇ Descargar copia (.json)</button></div>
+    <p class="ver-uc ${uc && Date.now() - uc < 14 * 864e5 ? 'ok' : 'av'}">${uc ? 'Última copia descargada: ' + fechaRel(uc) + '.' : 'Aún no has descargado ninguna copia.'}</p></div>
+    ${idx.length ? '<ul class="ver-ul">' + idx.map(v => `<li data-id="${esc(v.id)}"><div><b>${esc(v.etiqueta)}</b>${v.auto ? '' : ' <i class="ver-m">con nombre</i>'}<small>${fechaRel(v.t)} · ${new Date(v.t).toLocaleString('es-ES', {dateStyle: 'medium', timeStyle: 'short'})} · ${v.paginas} ${v.paginas === 1 ? 'página' : 'páginas'} · ${v.kb > 1024 ? (v.kb / 1024).toFixed(1) + ' MB' : v.kb + ' KB'}</small></div><span><button data-v="rest">Restaurar</button><button data-v="desc" aria-label="Descargar esta versión">⬇</button><button data-v="del" class="dng" aria-label="Eliminar esta versión">✕</button></span></li>`).join('') + '</ul>' : '<div class="ok">Todavía no hay versiones. Se guardarán solas mientras editas, o pulsa «Guardar versión ahora».</div>'}`;
+  $('ovVer').classList.add('on');
+}
+$('verX').onclick = () => $('ovVer').classList.remove('on');
+$('ovVer').addEventListener('click', async ev => {
+  if (ev.target === $('ovVer')) { $('ovVer').classList.remove('on'); return; }
+  if (ev.target.closest('#verNueva')) {
+    const n = prompt('Nombre de esta versión (opcional):', ''); if (n === null) return;
+    await guardarVersion((n || '').trim().slice(0, 60) || 'Versión manual', false); toast('Versión guardada'); abrirVersiones(); return;
+  }
+  if (ev.target.closest('#verJson')) { download('portafolio-datos.json', JSON.stringify(salida()), 'application/json'); marcarCopia(); toast('Copia descargada'); abrirVersiones(); return; }
+  const b = ev.target.closest('[data-v]'); if (!b) return;
+  const id = b.closest('li').dataset.id, acc = b.dataset.v;
+  if (acc === 'del') { if (!confirm('¿Eliminar esta versión? No se puede deshacer.')) return; const idx = (await verIndice()).filter(v => v.id !== id); await idbSet(VER_IDX, idx); try { await idbDel('ver_' + id); } catch (e) { } abrirVersiones(); return; }
+  let d = null; try { d = await idbGet('ver_' + id); } catch (e) { }
+  if (!d) { alert('No se pudo leer esa versión.'); return; }
+  if (acc === 'desc') { download('portafolio-version.json', JSON.stringify(d), 'application/json'); marcarCopia(); return; }
+  if (!confirm('Se reemplazará tu contenido actual por esta versión. Antes se guarda una copia del estado actual, y además podrás deshacerlo con Ctrl+Z. ¿Restaurar?')) return;
+  await guardarVersion('Antes de restaurar', true);
+  const nd = SI.normalizar(d); SI.externalizarMedia(nd);
+  Object.assign(S.media, nd.media); cargarPags(nd); sel = null;
+  commit(); renderAll(); renderInspector(); renderLeft(); renderPagebar();
+  $('ovVer').classList.remove('on'); toast('Versión restaurada');
+});
+$('ovVer').addEventListener('keydown', ev => { if (ev.key === 'Escape') { ev.stopPropagation(); $('ovVer').classList.remove('on'); } });
+/* recordatorio de copia: como mucho una vez al día, tras 3 días de uso sin copia o 14 días desde la última */
+function recordarCopia(){
+  try {
+    const ahora = Date.now(), ini = Number(localStorage.getItem('inicio_uso')) || 0;
+    if (!ini) { localStorage.setItem('inicio_uso', String(ahora)); return; }
+    if (ahora - (Number(localStorage.getItem('copia_aviso')) || 0) < 864e5) return;
+    const uc = Number(localStorage.getItem('ultima_copia')) || 0;
+    if (uc ? ahora - uc < 14 * 864e5 : ahora - ini < 3 * 864e5) return;
+    if (!S.componentes.length && S.pags.length < 2) return;
+    localStorage.setItem('copia_aviso', String(ahora));
+    setTimeout(() => toast(uc ? 'Hace ' + Math.round((ahora - uc) / 864e5) + ' días que no descargas una copia. Exportar → Versiones y copias.' : 'Aún no has descargado una copia de tu proyecto. Exportar → Versiones y copias.'), 2500);
+  } catch (e) { }
+}
 
 /* ═══ arranque ═══ */
 (async function boot(){
@@ -2694,6 +2892,7 @@ document.addEventListener('keydown', e => {
     renderAll(); renderInspector(); renderLeft(); renderPagebar();
   }
   if (migrado) { toast('Tu contenido anterior se convirtió en elementos editables'); scheduleSave(); } else setStatus('Listo');
+  recordarCopia();
 })();
 
 
@@ -2828,7 +3027,7 @@ document.addEventListener('pointerdown', ev => { if (ev.target.closest && ev.tar
 setTimeout(() => { let visto = false; try { visto = localStorage.getItem('ayuda_vista') === '1'; } catch (e) { visto = true; } if (!visto && !$('tour').classList.contains('on')) { $('tourInv').classList.add('on'); marcarAyudaVista(); } }, 1500);
 
 /* Gancho solo para las pruebas automáticas (tests/run.js): da acceso de lectura a piezas internas del editor. No lo usa nada más. */
-window.__editor = { get S() { return S; }, iniciarTour, aplicarPlantilla, familiasUsadas, idbOpen, idbSet, KEY2 };
+window.__editor = { get S() { return S; }, guardarVersion, verIndice, recordarCopia, iniciarTour, aplicarPlantilla, familiasUsadas, idbOpen, idbSet, KEY2 };
 })();
 </script>
 </body>

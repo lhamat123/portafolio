@@ -110,9 +110,46 @@ Comprobado sin errores: revisión + SEO + idiomas + ambos recorridos + pistas en
 
 ## Editor en móvil y tablet
 
-El editor se bloquea con el aviso «funciona mejor en un ordenador» solo por debajo de **700 px** de ancho (antes 860), así que un móvil o una tablet en horizontal sí lo abren. Entre 700 y 820 px los paneles se estrechan (176/224 px). Añadir con un toque, seleccionar y mover con ↑/↓ funcionan sin arrastrar. **Arrastrar y soltar usa HTML5 drag and drop** (`draggable`), que en pantallas táctiles depende del navegador (en iOS/Android no siempre responde), por eso conviene usar los botones. Probado con emulación táctil, no en un dispositivo real.
+El editor se bloquea con el aviso «funciona mejor en un ordenador» solo por debajo de **700 px** de ancho (antes 860), así que un móvil o una tablet en horizontal sí lo abren. Entre 700 y 820 px los paneles se estrechan (176/224 px). Añadir con un toque, seleccionar y mover con ↑/↓ funcionan sin arrastrar. Con el ratón, arrastrar usa HTML5 drag and drop; con el dedo hay un **arrastre táctil propio** (ver más abajo).
 
 ## Paneles laterales plegables
 
 Las pestañas `‹ ›` del borde (`#panL`, `#panR`), las teclas `[` y `]` o la paleta (Ctrl+K) ocultan el panel de elementos y el de ajustes. Las columnas de la rejilla son variables CSS (`--cl`, `--cr`) y `body.sin-izq` / `body.sin-der` las ponen a 0 (el panel queda `visibility:hidden`, fuera del orden de tabulación). Se guarda en `localStorage` (`panel_izq`, `panel_der`). La guía los muestra mientras dura y luego los devuelve a como estaban. Si añades un panel nuevo, usa estas variables en vez de fijar anchos en `grid-template-columns`.
 
+
+
+## Pruebas automáticas (CI) y `.gitignore`
+
+`.github/workflows/pruebas.yml` compila (`python3 src/build.py --check`) y pasa `node tests/run.js` en cada push a `main` y en cada pull request (Node 20 + Chromium de Playwright). `.gitignore` excluye `node_modules/`, zips y archivos del sistema. Si cambias `src/`, ejecuta `python3 src/build.py` y sube también `index.html` y `portfolio_arquitectura.html` (los compilados): son lo que sirve GitHub Pages.
+
+## Guía de publicación
+
+En **Exportar → Publicar en internet** hay pestañas Netlify / GitHub Pages / Cloudflare Pages: el paso 3 cambia según el servicio (`pubPaso3()`), con enlaces y una lista «Si algo no sale bien». Para añadir un servicio, amplía `pubSrv` y `pubPaso3()`.
+
+## Accesibilidad de la web pública
+
+`renderSitio` genera un enlace «Saltar al contenido» (`.s-skip`, solo visible al enfocarlo; no se pinta en el editor), un único `<main id="contenido" tabindex="-1">` alrededor de los bloques y `<nav aria-label="Principal">`. Las tarjetas de blog que abren un artículo son `div[role=button]` (no `article`). Auditado con axe-core: sin infracciones en las 10 plantillas salvo «sin h1» en la plantilla vacía (legítimo).
+
+## Versiones y copias de seguridad
+
+**Exportar → Versiones y copias…** (o Ctrl+K). El editor guarda versiones automáticas en IndexedDB (`portfolio_versiones` + `ver_<id>`): una cada ≥10 min de edición (y al ocultar la pestaña), sin duplicar contenido idéntico (hash), máx. 8 automáticas y 15 con nombre, sin pasar de ~150 MB. Antes de aplicar una plantilla, borrar todo, importar un JSON o restaurar se guarda «Antes de…». Un aviso discreto (máx. 1 al día) recuerda descargar una copia si pasaron 3 días de uso sin ninguna o >14 días desde la última (`localStorage`: `inicio_uso`, `copia_aviso`, `ultima_copia`). Las copias viven en el navegador: no sustituyen a descargar el `.json`.
+
+## Skins de forma y «Mis skins»
+
+Además de paleta y tipografías, un skin fija ahora **esquinas** (`esquinas`: recta / suave / redonda → clases `esq-*`, variable `--rad`) y **densidad** (`densidad`: normal / compacta / amplia → clases `den-*`, que reescalan `--py`). Están en `SKIN_CLAVES`, en cada skin, en `SITIO_DEF` y se validan en `normalizar`. CSS al final de `sitio.css`. Si añades un elemento con bordes nuevo, inclúyelo en el selector `:is(.esq-suave,.esq-redonda) :is(…)`.
+
+**Mis skins:** Ajustes del sitio → «★ Guardar el aspecto actual como mi skin…» (hasta 12). Se guardan en `sitio.misSkins` (viajan con el proyecto y con el JSON; `sanearMisSkins` valida todo lo que llega de un archivo), aparecen con ★ en el desplegable, sobreviven a cambiar de plantilla (`CLAVES_SEO` incluye `misSkins`) y se eliminan con «🗑 Eliminar este skin propio». Funciones: `skinDe`, `guardarMiSkin`, `borrarMiSkin`.
+
+## Arrastre táctil
+
+Con el dedo (`pointerType === 'touch'`) el arrastre HTML5 se desactiva y entra el propio (`tFuente`…`tSoltar` en `editor.src.html`): mantener ~⅓ de segundo un elemento o una capa y arrastrar (un deslizamiento rápido sigue desplazando el panel), o el asa ⠿ de un bloque (inmediato). Aparece un «fantasma», la línea de destino y el lienzo se desplaza solo cerca de los bordes. Un toque normal sigue añadiendo o seleccionando. Probado con eventos táctiles emulados (CDP) en Chromium; **no en un móvil o tableta reales** (iOS Safari puede comportarse distinto con el gesto de pulsación larga).
+
+## Plantilla «Diario y perfil capilar» y bloque «Línea de tiempo»
+
+`PLANTILLAS.capilar` (diario personal, 5 páginas: Inicio, Evolución, Peinados, Cuidados, Contacto; skin Terracota): ficha del perfil capilar, cifras, antes/después, **línea de tiempo** de avances, fotos de seguimiento filtrables, diario (bloque Blog con fechas), archivo de peinados, rutina de lavado, calendario de tratamientos, productos, preguntas frecuentes y formulario de cita. Está pensada para sustituir los textos de ejemplo y borrar lo que sobre. Las imágenes vacías muestran el dibujo genérico de relleno de la app hasta que subas fotos.
+
+El bloque nuevo **`linea_tiempo`** (`def('linea_tiempo', …)` en `runtime.js`, CSS «Línea de tiempo» en `sitio.css`) sirve para cualquier cronología: cada etapa tiene fecha/etapa, título, texto, foto opcional, cifra destacada y estado (hecho / en curso / próximo). Disposición alternada (zigzag) en pantallas anchas o lista; en móvil siempre una columna con la línea a la izquierda. Es una `<ol>` y el estado se dice con texto, no solo con color. Auditado con axe-core en las 5 páginas (escritorio y móvil): sin infracciones.
+
+### Versión de negocio: `PLANTILLAS.peluqueria`
+
+Derivada de la anterior para quien vive de los peinados y quiere promocionarse (6 páginas: Inicio, Servicios con tarifas, Trabajos con filtros, Transformaciones con la línea de tiempo como plan de tratamiento y casos antes/después, Consejos en formato blog, y Contacto con formulario de cita, horario y mapa). Lleva el tipo de datos estructurados `LocalBusiness` para Google. Cambia nombre, precios, textos y fotos de ejemplo.

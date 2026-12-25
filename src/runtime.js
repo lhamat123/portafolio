@@ -93,41 +93,85 @@ const PAREJAS = {
    Cada skin define TODAS las claves de `ajustes`, así que pasar de uno a otro no deja restos del anterior.
    Para crear uno nuevo: (1) paleta en PALETAS si hace falta, (2) entrada aquí con fuentes de FUENTES_LISTA
    (así no hay que tocar FONTS_URL), (3) nada más: aparece solo en el selector de Ajustes del sitio. */
-const SKIN_CLAVES = ['grano', 'titulosApretados', 'sinEtiquetas', 'sinNumeros', 'escalaTit', 'escalaTxt', 'cortina', 'progreso', 'fxGlobal', 'modoOscuro', 'btnFx'];
+const SKIN_CLAVES = ['grano', 'titulosApretados', 'sinEtiquetas', 'sinNumeros', 'escalaTit', 'escalaTxt', 'cortina', 'progreso', 'fxGlobal', 'modoOscuro', 'btnFx', 'esquinas', 'densidad'];
+const O_ESQUINAS = [['recta', 'Rectas (esquinas vivas)'], ['suave', 'Suaves'], ['redonda', 'Muy redondeadas']];
+const O_DENSIDAD = [['normal', 'Normal'], ['compacta', 'Compacta (menos aire entre secciones)'], ['amplia', 'Amplia (más aire)']];
 const SKINS = {
   medianoche: {
     n: 'Medianoche · tecnología nocturna', d: 'Empieza en oscuro, azul eléctrico, tipografía técnica y títulos compactos.',
     paleta: 'medianoche', fuente: 'grotesk', fuenteTxt: 'inter',
-    ajustes: { grano: false, titulosApretados: true, sinEtiquetas: false, sinNumeros: false, escalaTit: 100, escalaTxt: 100, cortina: false, progreso: true, fxGlobal: 'ninguno', modoOscuro: 'oscuro', btnFx: 'brillo' }
+    ajustes: { grano: false, titulosApretados: true, sinEtiquetas: false, sinNumeros: false, escalaTit: 100, escalaTxt: 100, cortina: false, progreso: true, fxGlobal: 'ninguno', modoOscuro: 'oscuro', btnFx: 'brillo', esquinas: 'suave', densidad: 'compacta' }
   },
   revista: {
     n: 'Revista · papel y tinta', d: 'Serif de alto contraste sobre papel, rojo tinta, títulos grandes y grano de impresión.',
     paleta: 'papel', fuente: 'bodoni', fuenteTxt: 'lora',
-    ajustes: { grano: true, titulosApretados: true, sinEtiquetas: false, sinNumeros: false, escalaTit: 112, escalaTxt: 100, cortina: false, progreso: false, fxGlobal: 'ninguno', modoOscuro: 'no', btnFx: 'relleno' }
+    ajustes: { grano: true, titulosApretados: true, sinEtiquetas: false, sinNumeros: false, escalaTit: 112, escalaTxt: 100, cortina: false, progreso: false, fxGlobal: 'ninguno', modoOscuro: 'no', btnFx: 'relleno', esquinas: 'recta', densidad: 'amplia' }
   },
   terracota: {
     n: 'Terracota · cálido y humano', d: 'Tonos de barro y arena, serif amable con sans redondeada, sin numeración y entrada en cortina.',
     paleta: 'terracota', fuente: 'fraunces', fuenteTxt: 'jost',
-    ajustes: { grano: true, titulosApretados: false, sinEtiquetas: false, sinNumeros: true, escalaTit: 100, escalaTxt: 105, cortina: true, progreso: false, fxGlobal: 'ninguno', modoOscuro: 'no', btnFx: 'flecha' }
+    ajustes: { grano: true, titulosApretados: false, sinEtiquetas: false, sinNumeros: true, escalaTit: 100, escalaTxt: 105, cortina: true, progreso: false, fxGlobal: 'ninguno', modoOscuro: 'no', btnFx: 'flecha', esquinas: 'redonda', densidad: 'normal' }
   },
   brutalista: {
     n: 'Brutalista · hormigón', d: 'Gris cemento y naranja de obra, titulares enormes en Anton, sin adornos ni grano.',
     paleta: 'hormigon', fuente: 'anton', fuenteTxt: 'worksans',
-    ajustes: { grano: false, titulosApretados: true, sinEtiquetas: false, sinNumeros: false, escalaTit: 118, escalaTxt: 100, cortina: false, progreso: true, fxGlobal: 'ninguno', modoOscuro: 'no', btnFx: 'relleno' }
+    ajustes: { grano: false, titulosApretados: true, sinEtiquetas: false, sinNumeros: false, escalaTit: 118, escalaTxt: 100, cortina: false, progreso: true, fxGlobal: 'ninguno', modoOscuro: 'no', btnFx: 'relleno', esquinas: 'recta', densidad: 'compacta' }
   },
   lujo: {
     n: 'Lujo oscuro · carbón y dorado', d: 'Empieza en oscuro, dorado antiguo, capitales romanas Cinzel con Raleway y entrada en cortina.',
     paleta: 'dorado', fuente: 'cinzel', fuenteTxt: 'raleway',
-    ajustes: { grano: true, titulosApretados: false, sinEtiquetas: false, sinNumeros: false, escalaTit: 96, escalaTxt: 100, cortina: true, progreso: true, fxGlobal: 'ninguno', modoOscuro: 'oscuro', btnFx: 'espaciado' }
+    ajustes: { grano: true, titulosApretados: false, sinEtiquetas: false, sinNumeros: false, escalaTit: 96, escalaTxt: 100, cortina: true, progreso: true, fxGlobal: 'ninguno', modoOscuro: 'oscuro', btnFx: 'espaciado', esquinas: 'recta', densidad: 'amplia' }
   }
 };
 /* Aplica un skin a los ajustes del sitio (modifica `sitio`). Devuelve true si el skin existe. */
+function skinDe(sitio, clave) {
+  if (SKINS[clave]) return SKINS[clave];
+  const m = sitio && _esObj(sitio.misSkins) && Object.prototype.hasOwnProperty.call(sitio.misSkins, clave) ? sitio.misSkins[clave] : null;
+  return m || null;
+}
 function aplicarSkin(sitio, clave) {
-  const k = SKINS[clave]; if (!k || !sitio) return false;
-  sitio.skin = clave; sitio.paleta = k.paleta; sitio.acento = PALETAS[k.paleta].acento;
+  const k = skinDe(sitio, clave); if (!k || !sitio) return false;
+  sitio.skin = clave; sitio.paleta = k.paleta; sitio.acento = k.acento || PALETAS[k.paleta].acento;
   sitio.fuente = k.fuente; sitio.fuenteTxt = k.fuenteTxt; sitio.pareja = '';
   SKIN_CLAVES.forEach(c => { sitio[c] = k.ajustes[c]; });
   return true;
+}
+/* «Mis skins»: guarda el aspecto actual del sitio con un nombre. Viaja dentro de los datos del proyecto (sitio.misSkins). Devuelve la clave. */
+function guardarMiSkin(sitio, nombre) {
+  if (!sitio) return '';
+  if (!_esObj(sitio.misSkins)) sitio.misSkins = {};
+  nombre = String(nombre || '').trim().slice(0, 40) || 'Mi skin';
+  const usados = Object.keys(sitio.misSkins); let n = 1, id;
+  do { id = 'mi-' + (slug(nombre).slice(0, 24) || 'skin') + (n > 1 ? '-' + n : ''); n++; } while (usados.includes(id) || SKINS[id]);
+  if (usados.length >= 12) return '';
+  const a = {}; SKIN_CLAVES.forEach(c => { a[c] = sitio[c]; });
+  sitio.misSkins[id] = { n: nombre, d: 'Skin propio', paleta: sitio.paleta, acento: sitio.acento, fuente: sitio.fuente, fuenteTxt: sitio.fuenteTxt || '', ajustes: a };
+  sitio.skin = id;
+  return id;
+}
+function borrarMiSkin(sitio, clave) {
+  if (!sitio || !_esObj(sitio.misSkins) || !sitio.misSkins[clave]) return false;
+  delete sitio.misSkins[clave]; if (sitio.skin === clave) sitio.skin = '';
+  return true;
+}
+/* sanea los skins propios de un archivo (pueden venir de otra versión o estar manipulados) */
+function sanearMisSkins(ms) {
+  const out = {}; if (!_esObj(ms)) return out;
+  const val = { grano: 'b', titulosApretados: 'b', sinEtiquetas: 'b', sinNumeros: 'b', cortina: 'b', progreso: 'b' };
+  Object.keys(ms).slice(0, 12).forEach(id => {
+    const k = ms[id]; if (!/^mi-[a-z0-9-]{1,30}$/.test(id) || SKINS[id] || !_esObj(k) || !PALETAS[k.paleta] || !FUENTES[k.fuente]) return;
+    const a = _esObj(k.ajustes) ? k.ajustes : {}, o = {};
+    SKIN_CLAVES.forEach(c => { o[c] = a[c]; });
+    Object.keys(val).forEach(c => { o[c] = !!o[c]; });
+    o.escalaTit = Math.min(220, Math.max(50, Number(o.escalaTit) || 100)); o.escalaTxt = Math.min(220, Math.max(70, Number(o.escalaTxt) || 100));
+    if (!O_FX.some(x => x[0] === o.fxGlobal)) o.fxGlobal = 'ninguno';
+    if (!['no', 'boton', 'auto', 'oscuro'].includes(o.modoOscuro)) o.modoOscuro = 'no';
+    if (!['espaciado', 'relleno', 'flecha', 'brillo', 'elevar', 'pulso'].includes(o.btnFx)) o.btnFx = 'espaciado';
+    if (!O_ESQUINAS.some(x => x[0] === o.esquinas)) o.esquinas = 'recta';
+    if (!O_DENSIDAD.some(x => x[0] === o.densidad)) o.densidad = 'normal';
+    out[id] = { n: String(k.n == null ? 'Mi skin' : k.n).slice(0, 40), d: 'Skin propio', paleta: k.paleta, acento: /^#[0-9a-fA-F]{6}$/.test(k.acento) ? k.acento : PALETAS[k.paleta].acento, fuente: k.fuente, fuenteTxt: FUENTES[k.fuenteTxt] ? k.fuenteTxt : '', ajustes: o };
+  });
+  return out;
 }
 let SITIO_ACT = null;
 const GRAD = ['linear-gradient(135deg,#2c2820,#6b5a47)','linear-gradient(160deg,#1e2428,#3d5060)','linear-gradient(120deg,#2a2118,#554330)','linear-gradient(145deg,#1a1f1c,#3d5045)','linear-gradient(135deg,#38281e,#553d2d)','linear-gradient(135deg,#28283a,#3d3d5c)','linear-gradient(135deg,#203028,#2e4538)'];
@@ -483,11 +527,12 @@ def('blog', {
     const cards = l.map(({ s, t }) => {
       const hayTexto = !!(s.texto || '').trim(), abre = hayTexto || !!(s.enlace || '').trim(), href = (s.enlace || '').trim() ? safe(s.enlace) : '';
       const fut = t != null && t > hoy;
-      return `<article class="bl-card${abre ? ' bl-abre' : ''}"${abre ? ` data-bl="1" role="button" tabindex="0" aria-label="Leer: ${esc(s.titulo || '')}"` : ''}${href ? ` data-href="${esc(href)}"` : ''}${abre && !hayTexto && href && href !== '#' ? ' data-solo="1"' : ''}>`
+      const et = abre ? 'div' : 'article';   // role="button" no está permitido en <article>
+      return `<${et} class="bl-card${abre ? ' bl-abre' : ''}"${abre ? ` data-bl="1" role="button" tabindex="0" aria-label="Leer: ${esc(s.titulo || '')}"` : ''}${href ? ` data-href="${esc(href)}"` : ''}${abre && !hayTexto && href && href !== '#' ? ' data-solo="1"' : ''}>`
         + (U(s.imagen) ? `<div class="bl-img ${p.formato || 'r169'}" style="${esc(bgImg(s.imagen, 'background-color:#d8d0c2'))}"></div>` : '')
         + `<div class="bl-meta">${s.categoria ? `<span class="bl-cat">${esc(s.categoria)}</span>` : ''}${t != null ? `<time datetime="${esc(String(s.fecha).slice(0, 10))}">${esc(_fechaTxt(s.fecha))}</time>` : ''}${fut && x.ed ? '<span class="bl-prog">Programada</span>' : ''}</div>`
         + `<h3 class="bl-t">${esc(s.titulo || '')}</h3>${s.resumen ? `<p class="bl-r">${esc(s.resumen)}</p>` : ''}${abre ? '<span class="bl-go">Leer →</span>' : ''}`
-        + `<template class="bl-full">${(s.texto || '').trim() ? parr(s.texto) : ''}</template></article>`;
+        + `<template class="bl-full">${(s.texto || '').trim() ? parr(s.texto) : ''}</template></${et}>`;
     }).join('');
     return cab(p) + `<div class="bl-grid bl-c${cols}">${cards}</div>`;
   }
@@ -598,6 +643,25 @@ def('proceso', {
   p: () => ({ etiqueta: '— Método', titulo: 'Cómo\n*trabajamos*', alin: 'i', items: [{ titulo: 'Escuchar', descripcion: 'Entendemos el lugar, tus necesidades y tu presupuesto.' }, { titulo: 'Proyectar', descripcion: 'Anteproyecto, ajustes y documentación completa.' }, { titulo: 'Construir', descripcion: 'Dirección de obra y control de calidad.' }, { titulo: 'Entregar', descripcion: 'Cierre, ajustes finales y acompañamiento.' }], columnas: '4' }),
   campos: [...cabF(), F.list('items', 'Pasos', 'Paso', () => ({ titulo: 'Nuevo paso', descripcion: '' }), it => it.titulo, [F.txt('titulo', 'Título'), F.area('descripcion', 'Descripción', { rows: 3 })]), F.sel('columnas', 'Columnas', OP.cols24)],
   render: p => cab(p) + `<div class="pr-grid" style="--cols:${Number(p.columnas) || 4}">${(p.items || []).map(s => `<div class="pr-item"><h3 class="pr-t">${esc(s.titulo)}</h3><p class="pr-d">${esc(s.descripcion)}</p></div>`).join('')}</div>`
+});
+def('linea_tiempo', {
+  n: 'Línea de tiempo', i: '🕰', c: 'Portafolio', d: 'Etapas en orden con fecha, texto, foto y una cifra de avance (ideal para evolución, historia o procesos largos)',
+  p: () => ({ etiqueta: '— Evolución', titulo: 'Paso a paso,\n*mes a mes*', alin: 'c', estilo: 'alterna', items: [
+    { etapa: 'Semana 0', titulo: 'Punto de partida', descripcion: 'Cómo estaba al empezar: estado, largo y objetivos.', imagen: '', medida: '', estado: 'hecho' },
+    { etapa: 'Mes 1', titulo: 'Primer ajuste', descripcion: 'Qué hice y qué cambió.', imagen: '', medida: '+1 cm', estado: 'hecho' },
+    { etapa: 'Mes 3', titulo: 'Etapa en marcha', descripcion: 'Lo que estoy haciendo ahora.', imagen: '', medida: '', estado: 'curso' },
+    { etapa: 'Mes 6', titulo: 'Próximo objetivo', descripcion: 'Lo que quiero conseguir después.', imagen: '', medida: '', estado: 'proximo' }] }),
+  campos: [...cabF(),
+    F.list('items', 'Etapas (en el orden en que las escribes)', 'Etapa', () => ({ etapa: 'Mes', titulo: 'Nueva etapa', descripcion: '', imagen: '', medida: '', estado: 'hecho' }), it => (it.etapa ? it.etapa + ' · ' : '') + (it.titulo || 'Etapa'),
+      [F.txt('etapa', 'Fecha o etapa', { ph: 'Ej: Mes 3, Marzo 2026' }), F.txt('titulo', 'Título'), F.area('descripcion', 'Qué pasó', { rows: 3 }), F.img('imagen', 'Foto (opcional)'), F.txt('medida', 'Cifra destacada (opcional)', { ph: 'Ej: +2,5 cm' }), F.sel('estado', 'Estado', [['hecho', 'Hecho'], ['curso', 'En curso'], ['proximo', 'Próximo']])]),
+    F.sel('estilo', 'Disposición', [['alterna', 'Alternada a los lados de una línea central'], ['lista', 'Lista a un lado']])],
+  render: p => cab(p) + `<ol class="lt ${p.estilo === 'lista' ? 'lt-lista' : 'lt-alt'}">${(p.items || []).map((s, i) => {
+    const e = ['curso', 'proximo'].includes(s.estado) ? s.estado : 'hecho', tag = { curso: 'En curso', proximo: 'Próximo' }[e];
+    return `<li class="lt-it lt-${e}"><span class="lt-dot" aria-hidden="true"></span><div class="lt-card">`
+      + `<div class="lt-et">${s.etapa ? `<span>${esc(s.etapa)}</span>` : ''}${tag ? `<em class="lt-tag">${tag}</em>` : ''}</div>`
+      + (U(s.imagen) ? `<div class="lt-img" style="${esc(bgImg(s.imagen, 'background:' + GRAD[i % GRAD.length]))}"></div>` : '')
+      + `<h3 class="lt-t">${esc(s.titulo || '')}</h3>${s.descripcion ? `<p class="lt-d">${esc(s.descripcion)}</p>` : ''}${s.medida ? `<span class="lt-m">${esc(s.medida)}</span>` : ''}</div></li>`;
+  }).join('')}</ol>`
 });
 def('testimonios', {
   n: 'Testimonios', i: '💬', c: 'Portafolio', d: 'Opiniones de clientes', e: { fondo: 'blanco' },
@@ -855,7 +919,7 @@ def('html', {
 const CATS = ['Portadas', 'Texto', 'Imágenes y vídeo', 'Música y eventos', 'Animación', 'Portafolio', 'Enlaces y archivos', 'Contacto', 'Diseño'];
 
 /* ═══ DATOS ═══ */
-const SITIO_DEF = { nombre: 'Mi portafolio', nombreInicio: 'Inicio', navSecciones: false, titulo: '', pie: '', verPie: true, nav: 'auto', acento: '#8b7355', fuente: 'cormorant', fuenteTxt: '', paleta: 'calido', pareja: '', skin: '', sinEtiquetas: false, sinNumeros: false, grano: true, titulosApretados: false, escalaTit: 100, escalaTxt: 100, cortina: false, progreso: false, btnFx: 'espaciado', modoOscuro: 'no', idiomaBase: 'es', idiomas: [], traducciones: {} };
+const SITIO_DEF = { nombre: 'Mi portafolio', nombreInicio: 'Inicio', navSecciones: false, titulo: '', pie: '', verPie: true, nav: 'auto', acento: '#8b7355', fuente: 'cormorant', fuenteTxt: '', paleta: 'calido', pareja: '', skin: '', sinEtiquetas: false, sinNumeros: false, grano: true, titulosApretados: false, escalaTit: 100, escalaTxt: 100, cortina: false, progreso: false, btnFx: 'espaciado', esquinas: 'recta', densidad: 'normal', misSkins: {}, modoOscuro: 'no', idiomaBase: 'es', idiomas: [], traducciones: {} };
 
 function nuevoComp(tipo, pp, ee) {
   const D = DEFS[tipo];
@@ -887,7 +951,10 @@ function normalizar(d) {
   ['nombre', 'titulo', 'pie', 'nombreInicio', 'descripcion', 'url', 'googleVerif', 'bingVerif', 'redirecciones', 'tituloSEO'].forEach(k => { const v = d.sitio[k]; if (v != null && typeof v !== 'string') d.sitio[k] = typeof v === 'number' ? String(v) : ''; });
   d.sitio.tituloSEO = String(d.sitio.tituloSEO || '').slice(0, 120);
   if (!_langOk(d.sitio.idiomaBase)) d.sitio.idiomaBase = 'es';
-  if (!SKINS[d.sitio.skin]) d.sitio.skin = '';          // skin desconocido (archivo de otra versión) = personalizado
+  d.sitio.misSkins = sanearMisSkins(d.sitio.misSkins);
+  if (!O_ESQUINAS.some(x => x[0] === d.sitio.esquinas)) d.sitio.esquinas = 'recta';
+  if (!O_DENSIDAD.some(x => x[0] === d.sitio.densidad)) d.sitio.densidad = 'normal';
+  if (!SKINS[d.sitio.skin] && !d.sitio.misSkins[d.sitio.skin]) d.sitio.skin = '';          // skin desconocido (archivo de otra versión) = personalizado
   d.sitio.idiomas = Array.isArray(d.sitio.idiomas) ? d.sitio.idiomas.filter(_langOk) : [];
   if (!_esObj(d.sitio.traducciones)) d.sitio.traducciones = {};
   Object.keys(d.sitio.traducciones).forEach(k => { if (!_langOk(k) || !_esObj(d.sitio.traducciones[k])) delete d.sitio.traducciones[k]; });
@@ -1155,6 +1222,236 @@ const PLANTILLAS = {
       return normalizar({ sitio, componentes: c });
     }
   },
+  capilar: {
+    n: 'Diario y perfil capilar', d: 'Perfil del cabello, línea de tiempo de avances, antes/después, diario, peinados y rutina de cuidados (5 páginas)',
+    make() {
+      const cab = (t, sub) => nuevoComp('hero_imagen', { titulo: t, subtitulo: sub, botonTexto: '', altura: 'media', oscurecer: 50 });
+      const fotos = (g, pies) => pies.map(pie => ({ imagen: '', pie, grupo: g }));
+      /* ── INICIO ── */
+      const home = [
+        nuevoComp('hero_imagen', { titulo: 'Mi cabello,\n*paso a paso*', subtitulo: 'Diario de tratamiento, peinados y evolución. Todo lo que hago, lo que funciona y cómo cambia mes a mes.', botonTexto: 'Ver mi evolución', botonEnlace: '#/evolucion', altura: 'alta', oscurecer: 45 }),
+        nuevoComp('marquesina', { items: [{ texto: 'Hidratación' }, { texto: 'Nutrición' }, { texto: 'Reparación' }, { texto: 'Protección' }, { texto: 'Crecimiento' }, { texto: 'Peinados' }] }),
+        nuevoComp('estadisticas', { items: [{ numero: '9', etiqueta: 'Meses de seguimiento' }, { numero: '11', etiqueta: 'Centímetros de largo ganados' }, { numero: '70%', etiqueta: 'Menos puntas abiertas' }, { numero: '3', etiqueta: 'Lavados por semana' }], columnas: '4' }),
+        nuevoComp('servicios', { etiqueta: '— Ficha', titulo: 'Mi perfil\n*capilar*', columnas: '3', numerar: false, items: [
+          { titulo: 'Tipo de cabello', descripcion: 'Ondulado 2B, grosor medio y densidad alta. Cambia estos datos por los tuyos.' },
+          { titulo: 'Porosidad', descripcion: 'Media-alta: absorbe rápido y se reseca rápido. Prueba del vaso hecha en marzo.' },
+          { titulo: 'Cuero cabelludo', descripcion: 'Mixto: la raíz se engrasa en 48 horas y los largos están secos.' },
+          { titulo: 'Historial químico', descripcion: 'Mechas hace dos años. Sin alisados. Última decoloración: anótala aquí.' },
+          { titulo: 'Sensibilidades', descripcion: 'Evito perfumes fuertes y sulfatos agresivos. Anota alergias y reacciones.' },
+          { titulo: 'Objetivo', descripcion: 'Recuperar brillo y elasticidad y llegar a media espalda cortando lo mínimo.' }] }, { fondo: 'arena' }),
+        nuevoComp('texto_imagen', { lado: 'd', formato: 'r34', etiqueta: '— Punto de partida', titulo: 'Por qué empecé\neste *diario*', texto: 'Cuéntalo con tus palabras: cómo estaba tu cabello, qué te molestaba (sequedad, caída, frizz, puntas abiertas, falta de crecimiento) y qué esperas conseguir.\n\nAnotarlo todo, con fotos y fechas, es lo que permite saber de verdad qué productos y hábitos funcionan y cuáles no.', botonTexto: 'Ver la línea de tiempo', botonEnlace: '#/evolucion' }),
+        nuevoComp('antes_despues', { etAntes: 'Mes 0', etDespues: 'Mes 9', formato: 'r43' }),
+        nuevoComp('blog', { etiqueta: '— Diario', titulo: 'Últimas\n*notas*', columnas: '3', cuantas: '3', items: [
+          { titulo: 'Primera mascarilla de proteínas', fecha: '2026-11-18', categoria: 'Reparación', imagen: '', resumen: 'Notas sobre cómo respondió el cabello a la primera sesión de proteínas.', texto: 'Producto usado, tiempo de pose y resultado al secar.\n\nSensación: más cuerpo y menos elasticidad excesiva. Repetir en cuatro semanas, no antes.' },
+          { titulo: 'Corte de puntas: 1 cm', fecha: '2026-10-05', categoria: 'Corte', imagen: '', resumen: 'Solo lo imprescindible, para conservar el largo ganado.', texto: 'Cuánto se cortó, quién lo hizo y cómo estaban las puntas antes del corte.' },
+          { titulo: 'Semana sin calor', fecha: '2026-09-12', categoria: 'Peinados', imagen: '', resumen: 'Siete días sin plancha ni secador.', texto: 'Qué peinados usé, cuánto tiempo me llevó cada uno y qué diferencia noté en el frizz.' }] }),
+        nuevoComp('boton', { texto: 'Ver todo el diario', enlace: '#/evolucion' })
+      ];
+      /* ── EVOLUCIÓN ── */
+      const evo = [
+        cab('Evolución\n*mes a mes*', 'Fotos, medidas y notas de cada etapa del tratamiento.'),
+        nuevoComp('linea_tiempo', { etiqueta: '— Línea de tiempo', titulo: 'Del punto de partida\n*al objetivo*', alin: 'c', estilo: 'alterna', items: [
+          { etapa: 'Semana 0', titulo: 'Punto de partida', descripcion: 'Cabello seco y quebradizo, puntas abiertas y un largo estancado. Primeras fotos y medidas.', imagen: '', medida: '0 cm', estado: 'hecho' },
+          { etapa: 'Mes 1', titulo: 'Limpieza y reinicio', descripcion: 'Champú suave, adiós a la plancha diaria y primera hidratación semanal. Se acabaron los nudos al peinar.', imagen: '', medida: '+1 cm', estado: 'hecho' },
+          { etapa: 'Mes 2', titulo: 'Corte de puntas', descripcion: 'Se eliminan 2 cm de puntas dañadas para frenar la rotura y dejar una base sana.', imagen: '', medida: '-2 cm', estado: 'hecho' },
+          { etapa: 'Mes 3', titulo: 'Fase de nutrición', descripcion: 'Aceites en los largos antes del lavado y mascarilla nutritiva cada dos semanas. Más suavidad y menos frizz.', imagen: '', medida: '+3 cm', estado: 'hecho' },
+          { etapa: 'Mes 5', titulo: 'Equilibrio proteínas e hidratación', descripcion: 'Se alternan reparación y humectación. El cabello gana cuerpo y deja de estirarse de más.', imagen: '', medida: '+5 cm', estado: 'hecho' },
+          { etapa: 'Mes 9', titulo: 'Rutina estable', descripcion: 'Brillo visible, menos caída al peinar y peinados protectores para dormir y para el día a día.', imagen: '', medida: '+11 cm', estado: 'curso' },
+          { etapa: 'Mes 12', titulo: 'Objetivo: media espalda', descripcion: 'Meta del año: largo marcado, puntas sanas y la rutina simplificada al mínimo que funcione.', imagen: '', medida: '', estado: 'proximo' }] }),
+        nuevoComp('antes_despues', { etAntes: 'Antes', etDespues: 'Después', formato: 'r43' }, { fondo: 'arena' }),
+        nuevoComp('galeria', { etiqueta: '— Fotos de seguimiento', titulo: 'Siempre desde\n*el mismo ángulo*', columnas: '4', formato: 'r34', agrupar: 'filtros', items: [...fotos('Frente', ['Mes 0', 'Mes 3', 'Mes 6', 'Mes 9']), ...fotos('Espalda', ['Mes 0', 'Mes 3', 'Mes 6', 'Mes 9']), ...fotos('Puntas', ['Mes 0', 'Mes 3', 'Mes 6', 'Mes 9'])] }),
+        nuevoComp('blog', { etiqueta: '— Diario', titulo: 'Todas las\n*notas*', columnas: '3', cuantas: '0', items: [
+          { titulo: 'Primera mascarilla de proteínas', fecha: '2026-11-18', categoria: 'Reparación', imagen: '', resumen: 'Notas sobre cómo respondió el cabello a la primera sesión de proteínas.', texto: 'Producto usado, tiempo de pose y resultado al secar.\n\nSensación: más cuerpo y menos elasticidad excesiva. Repetir en cuatro semanas, no antes.' },
+          { titulo: 'Corte de puntas: 1 cm', fecha: '2026-10-05', categoria: 'Corte', imagen: '', resumen: 'Solo lo imprescindible, para conservar el largo ganado.', texto: 'Cuánto se cortó, quién lo hizo y cómo estaban las puntas antes del corte.' },
+          { titulo: 'Semana sin calor', fecha: '2026-09-12', categoria: 'Peinados', imagen: '', resumen: 'Siete días sin plancha ni secador.', texto: 'Qué peinados usé, cuánto tiempo me llevó cada uno y qué diferencia noté en el frizz.' },
+          { titulo: 'Cambio de champú', fecha: '2026-07-20', categoria: 'Productos', imagen: '', resumen: 'Paso a un champú más suave para el cuero cabelludo mixto.', texto: 'Por qué lo cambié, cómo reaccionó el cuero cabelludo las dos primeras semanas y si lo repetiría.' },
+          { titulo: 'Aceite de pre-lavado', fecha: '2026-05-08', categoria: 'Hidratación', imagen: '', resumen: 'Treinta minutos antes de lavar, solo en los largos.', texto: 'Cantidad, tiempo de pose y cómo se nota después del lavado.' },
+          { titulo: 'Fotos y medidas del mes 1', fecha: '2026-04-14', categoria: 'Seguimiento', imagen: '', resumen: 'Primera comparación con el punto de partida.', texto: 'Largo medido desde la nuca hasta la punta, estado de las puntas y primeras sensaciones.' }] })
+      ];
+      /* ── PEINADOS ── */
+      const pei = [
+        cab('Peinados\n*que cuidan*', 'Mi archivo de looks: tiempo, dificultad y cuánto estrés dan al cabello.'),
+        nuevoComp('galeria', { etiqueta: '— Archivo', titulo: 'Mis *peinados*', columnas: '3', formato: 'r34', agrupar: 'filtros', items: [
+          ...fotos('Diario', ['Coleta baja con coletero de tela', 'Media coleta con ondas', 'Trenza lateral suelta']),
+          ...fotos('Protectores', ['Trenza boxeadora doble', 'Moño bajo flojo', 'Trenzas para dormir']),
+          ...fotos('Eventos', ['Recogido con trenza', 'Ondas de gala', 'Semirrecogido con horquillas']),
+          ...fotos('Sin calor', ['Ondas con rizadores de tela', 'Ondas con trenzas húmedas', 'Moño con rulos de espuma'])] }),
+        nuevoComp('servicios', { etiqueta: '— Favoritos', titulo: 'Los que más\n*repito*', columnas: '3', numerar: false, items: [
+          { titulo: 'Trenza boxeadora', descripcion: '20 minutos · dificultad media · estrés bajo. Ideal para dormir y para mantener los largos protegidos.' },
+          { titulo: 'Moño bajo con coletero de tela', descripcion: '5 minutos · dificultad baja · estrés bajo. Sin gomas metálicas y sin tirar de la raíz.' },
+          { titulo: 'Ondas sin calor', descripcion: '10 minutos y una noche de espera · dificultad baja · estrés nulo. Cabello húmedo al 80 %.' }] }, { fondo: 'arena' }),
+        nuevoComp('proceso', { etiqueta: '— Paso a paso', titulo: 'Peinado\n*del mes*', columnas: '4', items: [
+          { titulo: 'Preparar', descripcion: 'Cabello limpio, desenredado de puntas a raíz y con un poco de leave-in.' },
+          { titulo: 'Dividir', descripcion: 'Secciones limpias con peine de púas anchas; sin tirones en la zona de las sienes.' },
+          { titulo: 'Peinar', descripcion: 'Trenza o recogido con tensión media. Si duele, está demasiado apretado.' },
+          { titulo: 'Fijar', descripcion: 'Coletero de tela o horquillas sin bordes. Evita los productos pegajosos.' }] }),
+        nuevoComp('cita', { texto: 'Un buen peinado es el que dura todo el día sin tirar de la raíz.', autor: 'Regla de oro' })
+      ];
+      /* ── CUIDADOS ── */
+      const cui = [
+        cab('Cuidados y\n*tratamientos*', 'Rutina, calendario y productos que uso. Anota aquí lo que te funciona.'),
+        nuevoComp('proceso', { etiqueta: '— Rutina de lavado', titulo: 'Mi lavado\n*en cuatro pasos*', columnas: '4', items: [
+          { titulo: 'Pre-champú', descripcion: 'Aceite en los largos 30 minutos antes de mojar el cabello.' },
+          { titulo: 'Limpieza', descripcion: 'Champú suave solo en el cuero cabelludo, con yemas y agua tibia.' },
+          { titulo: 'Acondicionar', descripcion: 'Acondicionador o mascarilla en medios y puntas; desenredar con los dedos.' },
+          { titulo: 'Sellar y proteger', descripcion: 'Leave-in con el cabello húmedo y secado con toalla de microfibra.' }] }),
+        nuevoComp('servicios', { etiqueta: '— Calendario', titulo: 'Tratamientos y\n*frecuencia*', columnas: '3', numerar: false, items: [
+          { titulo: 'Hidratación', descripcion: 'Cada semana. Mascarilla humectante 10-15 minutos.' },
+          { titulo: 'Nutrición', descripcion: 'Cada dos semanas. Aceites o mascarilla con lípidos en largos y puntas.' },
+          { titulo: 'Reparación con proteínas', descripcion: 'Cada 4-6 semanas, según cómo esté de elástico. Sin abusar.' },
+          { titulo: 'Exfoliación del cuero cabelludo', descripcion: 'Cada dos semanas, con suavidad y sin uñas.' },
+          { titulo: 'Corte de puntas', descripcion: 'Cada 10-12 semanas, solo lo necesario.' },
+          { titulo: 'Revisión con profesional', descripcion: 'Una vez al año, o antes si notas caída intensa, picor o escamas persistentes.' }] }, { fondo: 'arena' }),
+        nuevoComp('enlaces', { etiqueta: '— Mi cajón', titulo: 'Productos que\n*uso y repetiría*', estilo: 'lista', items: [
+          { imagen: '', titulo: 'Champú suave sin sulfatos', descripcion: 'Dos veces por semana. Cuero cabelludo mixto. Lo repetiría.', enlace: '' },
+          { imagen: '', titulo: 'Mascarilla humectante', descripcion: 'Una vez por semana. Deja el cabello suave sin apelmazar.', enlace: '' },
+          { imagen: '', titulo: 'Leave-in ligero', descripcion: 'Cada lavado, solo en medios y puntas.', enlace: '' },
+          { imagen: '', titulo: 'Protector térmico', descripcion: 'Solo cuando uso calor, que ahora es poco.', enlace: '' }] }),
+        nuevoComp('faq', { etiqueta: '— Dudas', titulo: 'Preguntas\n*frecuentes*', items: [
+          { pregunta: '¿Cada cuánto debo lavar el cabello?', respuesta: 'Depende del cuero cabelludo: con raíz grasa, cada dos o tres días; con cuero cabelludo seco, una o dos veces por semana. Lo importante es que no te pique ni te tire.' },
+          { pregunta: '¿Cuánto crece el cabello al mes?', respuesta: 'Entre 1 y 1,5 cm de media. Si tu largo no avanza, suele ser porque las puntas se rompen, no porque no crezca.' },
+          { pregunta: '¿Cómo sé si necesita hidratación o proteínas?', respuesta: 'Si se estira mucho y se siente blando, le faltan proteínas. Si está rígido, áspero o se rompe con facilidad, le falta hidratación.' },
+          { pregunta: '¿Cuándo cortar las puntas?', respuesta: 'Cuando haya puntas abiertas o nudos constantes: cada 10-12 semanas suele bastar para mantener el largo.' },
+          { pregunta: '¿Tengo que dejar el calor del todo?', respuesta: 'No, pero con protector térmico, temperatura media y no más de una vez por semana el daño es mucho menor.' },
+          { pregunta: '¿Cuándo debo consultar a un profesional?', respuesta: 'Si hay caída intensa o repentina, picor o escamas persistentes, zonas sin cabello o dolor. Este diario es personal y no sustituye el consejo de un dermatólogo o tricólogo.' }] })
+      ];
+      /* ── CONTACTO ── */
+      const ct = [
+        cab('Pide\n*cita*', 'Valoración, tratamientos y peinados. Respondo en uno o dos días.'),
+        nuevoComp('formulario', { etiqueta: '— Reservas', titulo: 'Cuéntame\n*tu caso*', texto: 'Dime cómo está tu cabello y qué quieres conseguir.', destino: 'hola@tudominio.com', asunto: 'Consulta desde mi diario capilar', motivos: [{ texto: 'Primera valoración' }, { texto: 'Tratamiento' }, { texto: 'Corte' }, { texto: 'Peinado para evento' }, { texto: 'Seguimiento' }] }, { fondo: 'arena' }),
+        nuevoComp('contacto', { etiqueta: '— Contacto', titulo: 'Escríbeme\n*o pasa a verme*', botonTexto: 'Escribir un email' }),
+        nuevoComp('mapa')
+      ];
+      const sitio = { nombre: 'Diario capilar', titulo: 'Cabello · tratamiento y peinados', pie: 'Diario personal: no sustituye el consejo de un profesional de la salud capilar.', nombreInicio: 'Inicio', descripcion: 'Perfil del cabello, evolución mes a mes, peinados que cuidan y rutina de tratamientos.' };
+      aplicarSkin(sitio, 'terracota');
+      return normalizar({ sitio, componentes: home,
+        paginas: [{ id: uid(), nombre: 'Evolución', slug: 'evolucion', descripcion: 'Línea de tiempo, fotos de seguimiento y diario de la evolución del cabello.', componentes: evo }, { id: uid(), nombre: 'Peinados', slug: 'peinados', descripcion: 'Archivo de peinados diarios, protectores, de evento y sin calor.', componentes: pei }, { id: uid(), nombre: 'Cuidados', slug: 'cuidados', descripcion: 'Rutina de lavado, calendario de tratamientos, productos y preguntas frecuentes.', componentes: cui }, { id: uid(), nombre: 'Contacto', slug: 'contacto', componentes: ct }] });
+    }
+  },
+  peluqueria: {
+    n: 'Peluquería y estilismo (negocio de peinados)', d: 'Para promocionarte: servicios y tarifas, trabajos, transformaciones por etapas, consejos, reseñas y reserva de cita (6 páginas)',
+    make() {
+      const cab = (t, sub) => nuevoComp('hero_imagen', { titulo: t, subtitulo: sub, botonTexto: '', altura: 'media', oscurecer: 50 });
+      const fotos = (g, pies) => pies.map(pie => ({ imagen: '', pie, grupo: g }));
+      const reservar = (txt) => nuevoComp('boton', { texto: txt || 'Reservar mi cita', enlace: '#/contacto' });
+      const consejos = [
+        { titulo: 'Cada cuánto cortar las puntas', fecha: '2026-11-18', categoria: 'Cortes', imagen: '', resumen: 'Cada 8-12 semanas suele bastar para mantener el largo y la salud del cabello.', texto: 'Explica aquí tu criterio profesional: cuándo notar puntas abiertas, cuánto cortar y cómo conservar el largo.\n\nAñade una llamada a la acción: «Si quieres que te lo revise, reserva tu cita».' },
+        { titulo: 'Peinados de novia: cuándo hacer la prueba', fecha: '2026-10-05', categoria: 'Novias', imagen: '', resumen: 'La prueba ideal es de 4 a 8 semanas antes de la boda.', texto: 'Qué traer a la prueba (foto del vestido, velo, tocado), cuánto dura y cómo se organiza el día de la boda.' },
+        { titulo: 'Cómo mantener el color más tiempo', fecha: '2026-09-12', categoria: 'Color', imagen: '', resumen: 'Cinco hábitos que alargan el brillo de un color recién hecho.', texto: 'Champú adecuado, agua tibia, protección solar y mascarillas de mantenimiento. Menciona los productos que vendes o recomiendas.' },
+        { titulo: 'Protege tu cabello del calor', fecha: '2026-07-20', categoria: 'Cuidado', imagen: '', resumen: 'Plancha, secador y tenacillas: cómo usarlos sin castigar la fibra.', texto: 'Temperatura recomendada, protector térmico y cuántas veces por semana es razonable.' },
+        { titulo: 'Hidratación o proteínas: qué necesita tu cabello', fecha: '2026-05-08', categoria: 'Tratamientos', imagen: '', resumen: 'Una prueba sencilla para saber qué le falta a tu melena.', texto: 'Describe las señales de un cabello que pide hidratación y de uno que pide reparación con proteínas.' },
+        { titulo: 'Qué traer a tu primera cita', fecha: '2026-04-14', categoria: 'Reservas', imagen: '', resumen: 'Fotos de referencia, historial de color y ganas de cambiar.', texto: 'Cómo preparas el diagnóstico, cuánto dura la primera visita y qué incluye.' }
+      ];
+      /* ── INICIO ── */
+      const home = [
+        nuevoComp('hero_imagen', { titulo: 'Peinados que\n*te hacen brillar*', subtitulo: 'Corte, color, tratamientos y peinados de evento en tu ciudad. Reserva tu cita y sal con el pelo que imaginabas.', botonTexto: 'Reservar mi cita', botonEnlace: '#/contacto', altura: 'alta', oscurecer: 45 }),
+        nuevoComp('marquesina', { items: [{ texto: 'Corte' }, { texto: 'Color' }, { texto: 'Balayage' }, { texto: 'Tratamientos' }, { texto: 'Novias' }, { texto: 'Recogidos' }, { texto: 'Alisados' }] }),
+        nuevoComp('estadisticas', { items: [{ numero: '12', etiqueta: 'Años de experiencia' }, { numero: '3000', etiqueta: 'Clientes atendidas' }, { numero: '4,9', etiqueta: 'Valoración media' }, { numero: '100%', etiqueta: 'Productos profesionales' }], columnas: '4' }),
+        nuevoComp('servicios', { etiqueta: '— Servicios', titulo: 'Lo que\n*hago por tu pelo*', columnas: '3', numerar: false, items: [
+          { titulo: 'Corte y estilo', descripcion: 'Un corte pensado para tu rostro, tu textura y tu día a día, fácil de peinar en casa.' },
+          { titulo: 'Color y mechas', descripcion: 'Color de raíz, tonos fríos o cálidos, balayage y mechas con productos que cuidan la fibra.' },
+          { titulo: 'Tratamientos', descripcion: 'Hidratación, nutrición, keratina y reparación para recuperar brillo y suavidad.' },
+          { titulo: 'Peinados de evento', descripcion: 'Recogidos, ondas y semirrecogidos para bodas, graduaciones y celebraciones.' },
+          { titulo: 'Novias', descripcion: 'Prueba previa y peinado del gran día, a domicilio o en el salón.' },
+          { titulo: 'Alisados y rizos', descripcion: 'Alisados progresivos, permanentes y definición de rizos con acabado natural.' }] }, { fondo: 'arena' }),
+        nuevoComp('texto_imagen', { lado: 'i', formato: 'r34', etiqueta: '— Sobre mí', titulo: 'Hola, soy\n*Lucía*', texto: 'Llevo más de una década peinando, cortando y cuidando el cabello de personas como tú. Creo en los cambios que se notan sin que se note el esfuerzo: un pelo sano, fácil de llevar y que te haga sentir tú.\n\nCuéntale aquí a tus clientes cómo trabajas, qué te diferencia, tu formación y por qué confiar en ti.', botonTexto: 'Reservar cita', botonEnlace: '#/contacto' }),
+        nuevoComp('titulo', { etiqueta: '— Transformaciones', titulo: 'El antes y el\n*después*', subtitulo: 'Desliza para ver el cambio. Sustituye las imágenes por tus mejores trabajos.', alin: 'c' }),
+        nuevoComp('antes_despues', { etAntes: 'Antes', etDespues: 'Después', formato: 'r43' }),
+        nuevoComp('galeria', { etiqueta: '— Últimos trabajos', titulo: 'Mi\n*portafolio*', columnas: '3', formato: 'r34', agrupar: 'no', items: fotos('', ['Balayage miel', 'Corte bob con flequillo', 'Recogido de novia', 'Ondas de gala', 'Rubio frío', 'Trenza con volumen']) }, { fondo: 'arena' }),
+        nuevoComp('testimonios', { etiqueta: '— Clientas', titulo: 'Lo que\n*dicen de mí*', columnas: '3', items: [
+          { texto: 'Llegué con el pelo destrozado y salí con una melena que no reconozco: sana, brillante y fácil de peinar.', autor: 'Nombre Apellido', cargo: 'Tratamiento y corte' },
+          { texto: 'Me peinó el día de mi boda y todo el mundo me preguntó quién había sido. Impecable y muy tranquila.', autor: 'Nombre Apellido', cargo: 'Novia' },
+          { texto: 'El mejor balayage que me han hecho: natural, sin amarillos y con cita de retoque incluida.', autor: 'Nombre Apellido', cargo: 'Color y mechas' }] }),
+        reservar('Reservar mi cita')
+      ];
+      /* ── SERVICIOS ── */
+      const ser = [
+        cab('Servicios\n*y tarifas*', 'Precios orientativos: el importe final se confirma en el diagnóstico.'),
+        nuevoComp('servicios', { etiqueta: '— Tarifas', titulo: 'Qué puedo\n*hacer por ti*', columnas: '3', numerar: false, items: [
+          { titulo: 'Corte y peinado', descripcion: 'Desde 30 € · 60 min. Lavado, corte personalizado y secado.' },
+          { titulo: 'Color de raíz', descripcion: 'Desde 45 € · 90 min. Cobertura de canas o retoque de crecimiento.' },
+          { titulo: 'Mechas y balayage', descripcion: 'Desde 90 € · 3 h. Iluminación a medida, tono y mantenimiento incluido.' },
+          { titulo: 'Tratamiento de reparación', descripcion: 'Desde 35 € · 45 min. Hidratación, nutrición o keratina según tu diagnóstico.' },
+          { titulo: 'Peinado de evento', descripcion: 'Desde 40 € · 60 min. Recogidos, ondas y semirrecogidos para cualquier celebración.' },
+          { titulo: 'Novias', descripcion: 'Desde 180 €. Prueba previa y peinado del día de la boda.' },
+          { titulo: 'Alisados y permanentes', descripcion: 'Desde 120 € · 3 h. Resultado natural y cuidado de la fibra.' },
+          { titulo: 'Corte infantil', descripcion: 'Desde 15 € · 30 min. Con paciencia y sin prisas.' },
+          { titulo: 'Diagnóstico capilar', descripcion: 'Desde 20 €. Análisis de tu cuero cabelludo y plan de cuidados, descontable del servicio.' }] }),
+        nuevoComp('proceso', { etiqueta: '— Tu visita', titulo: 'Cómo es\n*tu cita*', columnas: '4', items: [
+          { titulo: 'Diagnóstico', descripcion: 'Hablamos de lo que quieres y miro el estado de tu cabello y tu cuero cabelludo.' },
+          { titulo: 'Propuesta', descripcion: 'Te explico el plan, el tiempo y el precio antes de empezar. Sin sorpresas.' },
+          { titulo: 'Servicio', descripcion: 'Trabajo con productos profesionales y te enseño qué estoy haciendo.' },
+          { titulo: 'Cuidados en casa', descripcion: 'Te llevas una rutina sencilla para mantener el resultado.' }] }, { fondo: 'arena' }),
+        nuevoComp('faq', { etiqueta: '— Dudas', titulo: 'Preguntas\n*frecuentes*', items: [
+          { pregunta: '¿Cómo reservo una cita?', respuesta: 'Desde el formulario de contacto, por correo o por teléfono. Te confirmo fecha y hora en menos de 24 horas.' },
+          { pregunta: '¿Cuánto cuesta un servicio?', respuesta: 'Los precios de esta página son orientativos. Dependen del largo, la densidad y el estado del cabello; el importe final se confirma antes de empezar.' },
+          { pregunta: '¿Hacéis prueba de alergia antes de teñir?', respuesta: 'Sí. Para color nuevo recomiendo hacer una prueba 48 horas antes. Avísame de cualquier alergia o sensibilidad.' },
+          { pregunta: '¿Puedo cancelar o cambiar mi cita?', respuesta: 'Claro, con 24 horas de antelación y sin coste. Así puedo ofrecer ese hueco a otra persona.' },
+          { pregunta: '¿Atiendes bodas fuera del salón?', respuesta: 'Sí, me desplazo para novias y grupos. El desplazamiento se presupuesta aparte según la distancia.' },
+          { pregunta: '¿Qué productos utilizas?', respuesta: 'Marcas profesionales y, cuando es posible, fórmulas sin sulfatos agresivos. Indica aquí tus marcas de confianza.' }] }),
+        reservar('Reservar mi cita')
+      ];
+      /* ── TRABAJOS ── */
+      const tra = [
+        cab('Mis\n*trabajos*', 'Una selección de cortes, color, recogidos y tratamientos.'),
+        nuevoComp('galeria', { etiqueta: '— Portafolio', titulo: 'Todos mis\n*trabajos*', columnas: '3', formato: 'r34', agrupar: 'filtros', items: [
+          ...fotos('Cortes', ['Bob con flequillo', 'Capas largas', 'Corte pixie']),
+          ...fotos('Color', ['Balayage miel', 'Rubio frío', 'Cobrizo natural']),
+          ...fotos('Novias y eventos', ['Recogido de novia', 'Ondas de gala', 'Semirrecogido con trenza']),
+          ...fotos('Recogidos', ['Moño bajo', 'Trenza francesa', 'Recogido con volumen']),
+          ...fotos('Tratamientos', ['Keratina', 'Reparación intensa', 'Brillo y nutrición'])] }),
+        nuevoComp('enlaces', { etiqueta: '— Más trabajos', titulo: 'Sígueme\n*en redes*', estilo: 'lista', items: [
+          { imagen: '', titulo: 'Instagram', descripcion: 'Mis trabajos del día a día y las novedades del salón.', enlace: '' },
+          { imagen: '', titulo: 'TikTok', descripcion: 'Peinados paso a paso y consejos rápidos.', enlace: '' },
+          { imagen: '', titulo: 'Reseñas en Google', descripcion: 'Lo que dicen las clientas que ya han venido.', enlace: '' }] }, { fondo: 'arena' }),
+        reservar('Quiero un cambio así')
+      ];
+      /* ── TRANSFORMACIONES ── */
+      const trf = [
+        cab('Transformaciones\n*paso a paso*', 'Así recuperamos un cabello dañado: etapas, medidas y resultados reales.'),
+        nuevoComp('linea_tiempo', { etiqueta: '— Plan de tratamiento', titulo: 'De un cabello dañado\n*a uno sano*', alin: 'c', estilo: 'alterna', items: [
+          { etapa: 'Sesión 0', titulo: 'Diagnóstico', descripcion: 'Análisis del cuero cabelludo, porosidad y estado de las puntas. Fotos de partida y objetivo común.', imagen: '', medida: 'Salud 3/10', estado: 'hecho' },
+          { etapa: 'Semana 1', titulo: 'Limpieza y reparación', descripcion: 'Primer tratamiento intensivo y plan de cuidados en casa con productos adaptados.', imagen: '', medida: 'Salud 5/10', estado: 'hecho' },
+          { etapa: 'Semana 3', titulo: 'Corte de puntas', descripcion: 'Se eliminan las puntas más dañadas conservando el largo y la forma.', imagen: '', medida: 'Salud 6/10', estado: 'hecho' },
+          { etapa: 'Mes 2', titulo: 'Nutrición y brillo', descripcion: 'Segundo tratamiento y, si procede, retoque de color con productos suaves.', imagen: '', medida: 'Salud 8/10', estado: 'hecho' },
+          { etapa: 'Mes 3', titulo: 'Resultado y mantenimiento', descripcion: 'Comparación con las fotos iniciales y rutina de mantenimiento a largo plazo.', imagen: '', medida: 'Salud 9/10', estado: 'curso' },
+          { etapa: 'Mes 6', titulo: 'Revisión', descripcion: 'Cita de seguimiento para ajustar cuidados y planificar el siguiente cambio.', imagen: '', medida: '', estado: 'proximo' }] }),
+        nuevoComp('titulo', { etiqueta: '— Caso 1', titulo: 'De seco y apagado\n*a luminoso*', subtitulo: 'Tratamiento de reparación + corte de puntas. Tres sesiones en dos meses.', alin: 'c' }),
+        nuevoComp('antes_despues', { etAntes: 'Antes', etDespues: 'Después', formato: 'r43' }),
+        nuevoComp('titulo', { etiqueta: '— Caso 2', titulo: 'De castaño plano\n*a balayage natural*', subtitulo: 'Iluminación en dos tiempos y tratamiento de brillo.', alin: 'c' }),
+        nuevoComp('antes_despues', { etAntes: 'Antes', etDespues: 'Después', formato: 'r43', posicion: 40 }, { fondo: 'arena' }),
+        nuevoComp('cita', { texto: 'No cambió solo mi pelo: cambió cómo me siento cuando salgo de casa.', autor: 'Nombre Apellido, clienta' }),
+        reservar('Empezar mi transformación')
+      ];
+      /* ── CONSEJOS ── */
+      const con = [
+        cab('Consejos de\n*peluquera*', 'Cuidados, tendencias y respuestas a las dudas más habituales.'),
+        nuevoComp('blog', { etiqueta: '— Blog', titulo: 'Para cuidar tu\n*pelo en casa*', columnas: '3', cuantas: '0', items: consejos }),
+        nuevoComp('proceso', { etiqueta: '— Rutina en casa', titulo: 'Mantén el resultado\n*entre cita y cita*', columnas: '4', items: [
+          { titulo: 'Lava con cabeza', descripcion: 'Agua tibia, champú solo en el cuero cabelludo y acondicionador en medios y puntas.' },
+          { titulo: 'Hidrata cada semana', descripcion: 'Una mascarilla semanal mantiene la suavidad y el brillo.' },
+          { titulo: 'Protege del calor', descripcion: 'Protector térmico siempre y temperatura media en plancha y secador.' },
+          { titulo: 'Corta a tiempo', descripcion: 'Un repaso cada 8-12 semanas evita que las puntas abiertas suban.' }] }, { fondo: 'arena' }),
+        nuevoComp('enlaces', { etiqueta: '— Recomendados', titulo: 'Productos que\n*recomiendo*', estilo: 'lista', items: [
+          { imagen: '', titulo: 'Champú suave', descripcion: 'Para uso frecuente, sin sulfatos agresivos.', enlace: '' },
+          { imagen: '', titulo: 'Mascarilla humectante', descripcion: 'Una vez por semana en medios y puntas.', enlace: '' },
+          { imagen: '', titulo: 'Protector térmico', descripcion: 'Imprescindible si usas calor.', enlace: '' }] }),
+        reservar('Reservar mi cita')
+      ];
+      /* ── CONTACTO ── */
+      const ct = [
+        cab('Reserva\n*tu cita*', 'Cuéntame qué quieres y te respondo en menos de 24 horas.'),
+        nuevoComp('formulario', { etiqueta: '— Reservas', titulo: 'Pide tu\n*cita*', texto: 'Dime qué servicio te interesa y qué días te vienen mejor.', destino: 'hola@tudominio.com', asunto: 'Nueva solicitud de cita desde la web', conTelefono: true, motivos: [{ texto: 'Corte y peinado' }, { texto: 'Color o mechas' }, { texto: 'Tratamiento' }, { texto: 'Novia o evento' }, { texto: 'Otra consulta' }] }, { fondo: 'arena' }),
+        nuevoComp('servicios', { etiqueta: '— Horario', titulo: 'Cuándo\n*encontrarme*', columnas: '3', numerar: false, items: [{ titulo: 'Lunes a viernes', descripcion: '10:00 – 20:00' }, { titulo: 'Sábados', descripcion: '09:00 – 15:00' }, { titulo: 'Domingos', descripcion: 'Cerrado' }] }),
+        nuevoComp('contacto', { etiqueta: '— Contacto', titulo: 'Escríbeme\n*o pasa a verme*', botonTexto: 'Escribir un email', ubicacion: 'Calle Mayor 1, Madrid' }),
+        nuevoComp('mapa', { direccion: 'Calle Mayor 1, Madrid' })
+      ];
+      const sitio = { nombre: 'Lucía Vidal', titulo: 'Peluquería y estilismo', pie: 'Calle Mayor 1, Madrid · Reservas: hola@tudominio.com', nombreInicio: 'Inicio', schema: 'LocalBusiness', descripcion: 'Peluquería y estilismo: corte, color, tratamientos, peinados de evento y novias. Consulta servicios y tarifas y reserva tu cita.' };
+      aplicarSkin(sitio, 'terracota');
+      return normalizar({ sitio, componentes: home,
+        paginas: [{ id: uid(), nombre: 'Servicios', slug: 'servicios', descripcion: 'Servicios y tarifas de peluquería: corte, color, mechas, tratamientos, novias y peinados de evento.', componentes: ser }, { id: uid(), nombre: 'Trabajos', slug: 'trabajos', descripcion: 'Portafolio de cortes, color, recogidos, novias y tratamientos capilares.', componentes: tra }, { id: uid(), nombre: 'Transformaciones', slug: 'transformaciones', descripcion: 'Plan de tratamiento por etapas y casos reales de antes y después.', componentes: trf }, { id: uid(), nombre: 'Consejos', slug: 'consejos', descripcion: 'Consejos de peluquera para cuidar el cabello en casa y mantener el resultado.', componentes: con }, { id: uid(), nombre: 'Contacto', slug: 'contacto', descripcion: 'Reserva tu cita: formulario, horario, teléfono y ubicación.', componentes: ct }] });
+    }
+  },
   landing: {
     n: 'Página de estudio (corta)', d: 'Portada de imagen, texto + imagen, galería, cita y contacto',
     make() {
@@ -1238,7 +1535,7 @@ function renderNav(d, ed) {
   } else links = secs.map(c => `<a href="#${esc(ancla(c))}">${esc(c.e.menu)}</a>`).join('');
   const first = comps[0];
   const over = S.nav !== 'solido' && first && (first.tipo === 'hero_slides' || first.tipo === 'hero_imagen');
-  return `<header class="s-nav${over ? '' : ' solid'}${links ? '' : ' sin-links'}${S.nav === 'oculto' ? ' oculto' : ''}"><a class="s-logo" href="${pgs ? esc(rutaDe(pgs[0])) : '#'}">${esc(S.nombre || 'Portafolio')}</a><nav class="s-links">${links}</nav>${idiomasDe(S).length > 1 && d._estatico ? `<div class="s-idio" role="navigation" aria-label="Idioma">${d._estatico.langs.map(l => `<a href="${esc(l.href)}" hreflang="${esc(l.code)}" lang="${esc(l.code)}" aria-current="${l.code === d._estatico.cur ? 'true' : 'false'}" title="${esc(IDIOMAS[l.code] || l.code)}">${esc(l.code.toUpperCase())}</a>`).join('')}</div>` : idiomasDe(S).length > 1 ? `<div class="s-idio" role="group" aria-label="Idioma">${idiomasDe(S).map(c => `<button type="button" data-lang="${esc(c)}" lang="${esc(c)}" aria-pressed="${c === (ed ? (S.idiomaBase || 'es') : (LANG || S.idiomaBase || 'es')) ? 'true' : 'false'}" title="${esc(IDIOMAS[c] || c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>` : ''}${(S.modoOscuro || 'no') !== 'no' ? '<button type="button" class="s-tema" aria-label="Cambiar a modo oscuro" aria-pressed="false">&#9790;</button>' : ''}<button class="s-burger" aria-label="Menú"><span></span><span></span><span></span></button></header>`;
+  return `<header class="s-nav${over ? '' : ' solid'}${links ? '' : ' sin-links'}${S.nav === 'oculto' ? ' oculto' : ''}"><a class="s-logo" href="${pgs ? esc(rutaDe(pgs[0])) : '#'}">${esc(S.nombre || 'Portafolio')}</a><nav class="s-links" aria-label="Principal">${links}</nav>${idiomasDe(S).length > 1 && d._estatico ? `<div class="s-idio" role="navigation" aria-label="Idioma">${d._estatico.langs.map(l => `<a href="${esc(l.href)}" hreflang="${esc(l.code)}" lang="${esc(l.code)}" aria-current="${l.code === d._estatico.cur ? 'true' : 'false'}" title="${esc(IDIOMAS[l.code] || l.code)}">${esc(l.code.toUpperCase())}</a>`).join('')}</div>` : idiomasDe(S).length > 1 ? `<div class="s-idio" role="group" aria-label="Idioma">${idiomasDe(S).map(c => `<button type="button" data-lang="${esc(c)}" lang="${esc(c)}" aria-pressed="${c === (ed ? (S.idiomaBase || 'es') : (LANG || S.idiomaBase || 'es')) ? 'true' : 'false'}" title="${esc(IDIOMAS[c] || c)}">${esc(c.toUpperCase())}</button>`).join('')}</div>` : ''}${(S.modoOscuro || 'no') !== 'no' ? '<button type="button" class="s-tema" aria-label="Cambiar a modo oscuro" aria-pressed="false">&#9790;</button>' : ''}<button class="s-burger" aria-label="Menú"><span></span><span></span><span></span></button></header>`;
 }
 function renderPie(d) {
   const S = d.sitio; if (S.verPie === false) return '';
@@ -1302,7 +1599,7 @@ function renderSitio(d, ed) {
   const PAL = PALETAS[S.paleta] || PALETAS.calido; SITIO_ACT = S; ajustarGrad(PAL, PALETAS[S.paleta] ? S.paleta : 'calido');
   const st = `--cream:${PAL.cream};--ink:${PAL.ink};--warm:${PAL.warm};--light-warm:${PAL.lw};--p-arena:${PAL.arena};--p-blanco:${PAL.blanco};--acento:${esc(S.acento || PAL.acento)};--f-titulo:${FUENTES[S.fuente] || FUENTES.cormorant};` + (FUENTES[S.fuenteTxt] ? `--f-texto:${FUENTES[S.fuenteTxt]};` : (S.fuente === 'inter' || S.fuente === 'montserrat' ? `--f-texto:${FUENTES[S.fuente]};` : '')) + `--tkg:${(Number(S.escalaTit) || 100) / 100};--ckg:${(Number(S.escalaTxt) || 100) / 100};` + ((S.modoOscuro || 'no') !== 'no' ? varsOscuro(PAL, S.acento) : '');
   const osc = temaInicial(S, ed, !!d._estatico);
-  return `<div class="site-wrap${osc ? ' oscuro' : ''} bfx-${esc(S.btnFx || 'espaciado')}${S.sinEtiquetas ? ' no-lbl' : ''}${S.sinNumeros ? ' no-num' : ''}${S.grano !== false ? ' con-grano' + (ed ? ' ed-g' : '') : ''}${S.titulosApretados ? ' tight' : ''}${S.fxGlobal && S.fxGlobal !== 'ninguno' ? ' fx-' + esc(S.fxGlobal) : ''}${ed ? ' editing' : ''}" style="${st}${ed ? '--p:.35;' : ''}"><div class="s-sentinel"></div>${S.progreso ? '<div class="s-prog"><i></i></div>' : ''}${renderNav(d, ed)}${d.componentes.map(c => renderComp(c, ed)).join('')}${renderPie(d)}</div>`;
+  return `<div class="site-wrap${osc ? ' oscuro' : ''} bfx-${esc(S.btnFx || 'espaciado')}${S.sinEtiquetas ? ' no-lbl' : ''}${S.sinNumeros ? ' no-num' : ''}${S.grano !== false ? ' con-grano' + (ed ? ' ed-g' : '') : ''}${S.titulosApretados ? ' tight' : ''}${S.esquinas === 'suave' || S.esquinas === 'redonda' ? ' esq-' + S.esquinas : ''}${S.densidad === 'compacta' || S.densidad === 'amplia' ? ' den-' + S.densidad : ''}${S.fxGlobal && S.fxGlobal !== 'ninguno' ? ' fx-' + esc(S.fxGlobal) : ''}${ed ? ' editing' : ''}" style="${st}${ed ? '--p:.35;' : ''}">${ed ? '' : '<a class="s-skip" href="#contenido" data-skip>Saltar al contenido</a>'}<div class="s-sentinel"></div>${S.progreso ? '<div class="s-prog"><i></i></div>' : ''}${renderNav(d, ed)}<main id="contenido" class="s-main" tabindex="-1">${d.componentes.map(c => renderComp(c, ed)).join('')}</main>${renderPie(d)}</div>`;
 }
 
 /* ═══ COMPORTAMIENTOS ═══ */
@@ -1609,6 +1906,8 @@ function ajustarNav(nav) {
 }
 function activarNav(wrap) {
   const nav = wrap.querySelector('.s-nav'), sen = wrap.querySelector('.s-sentinel');
+  const sk = wrap.querySelector('[data-skip]');
+  if (sk) sk.addEventListener('click', ev => { ev.preventDefault(); const m = wrap.querySelector('#contenido'); if (m) { m.focus({preventScroll: true}); m.scrollIntoView({block: 'start'}); } });   // no cambia el hash: el enrutado usa #/pagina
   if (navIO) navIO.disconnect();
   if (navRO) { navRO.disconnect(); navRO = null; }
   if (nav) { ajustarNav(nav); if (typeof ResizeObserver !== 'undefined') { navRO = new ResizeObserver(() => ajustarNav(nav)); navRO.observe(nav); } if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ajustarNav(nav)); }
@@ -1763,5 +2062,5 @@ function activarEstatico(host, S) {
 G.SITIO = { FUENTES_LISTA, paginaEstatica, activarEstatico, descripcionAuto, IDIOMAS, recorrerTextos, unidadesTexto, vistaIdioma, aEnlace, tipoEnlace, safe, ARTE_NOMBRES, anclar, PALETAS, PAREJAS, O_FX, FUENTE_OPC, DEFS, CATS, ESTILO_DEF, ESTILO_CAMPOS: ESTILO_CAMPOS, SITIO_DEF, FUENTES, FONTS_URL, PLANTILLAS, GRAD,
   esc, uid, U, slug, listaPaginas, rutaDe, setMedia, estiloCampos, reproducir, nuevoComp, normalizar, externalizarMedia, gcMedia, migrarV1,
   renderSitio, renderComp, renderNav, renderPie, activar, activarComp, activarNav, limpiar, limpiarTodo, montarPagina, ancla, visible, aplicarFuentesYTitulo,
-  claveSitio, ultimosDescartados: () => DESCARTADOS, SKINS, aplicarSkin };
+  claveSitio, ultimosDescartados: () => DESCARTADOS, SKINS, aplicarSkin, skinDe, guardarMiSkin, borrarMiSkin, O_ESQUINAS, O_DENSIDAD };
 })(window);

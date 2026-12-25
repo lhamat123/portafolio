@@ -598,26 +598,29 @@ body:not(.is-editor) .solo-editor{display:none!important}
 
 /* ── tipografía: escalas y ajustes por componente ── */
 .cmp{--tk:calc(var(--tkg,1)*var(--tkl,1));--ck:calc(var(--ckg,1)*var(--ckl,1))}
-.cmp.ty-w .ttl,.cmp.ty-w .hs-t,.cmp.ty-w .hi-t,.cmp.ty-w .pj-t,.cmp.ty-w .st-num,.cmp.ty-w .sv-t,.cmp.ty-w .ci-q,.cmp.ty-w .ct-val,.cmp.ty-w .lg-txt,.cmp.ty-w .eq-n,.cmp.ty-w .ts-q,.cmp.ty-w .pr-t,.cmp.ty-w .fq summary,.cmp.ty-w .mq-i,.cmp.ty-w .pl{font-weight:var(--tw)!important}
-.cmp.ty-i .ttl,.cmp.ty-i .hs-t,.cmp.ty-i .hi-t,.cmp.ty-i .pj-t,.cmp.ty-i .st-num,.cmp.ty-i .sv-t,.cmp.ty-i .ci-q,.cmp.ty-i .ct-val,.cmp.ty-i .lg-txt,.cmp.ty-i .eq-n,.cmp.ty-i .ts-q,.cmp.ty-i .pr-t,.cmp.ty-i .fq summary,.cmp.ty-i .mq-i,.cmp.ty-i .pl{font-style:var(--ti)!important}
-.cmp.ty-up .ttl,.cmp.ty-up .hs-t,.cmp.ty-up .hi-t,.cmp.ty-up .pj-t,.cmp.ty-up .st-num,.cmp.ty-up .sv-t,.cmp.ty-up .ci-q,.cmp.ty-up .ct-val,.cmp.ty-up .lg-txt,.cmp.ty-up .eq-n,.cmp.ty-up .ts-q,.cmp.ty-up .pr-t,.cmp.ty-up .fq summary,.cmp.ty-up .mq-i,.cmp.ty-up .pl{text-transform:var(--tt)!important}
-.cmp.ty-sp .ttl,.cmp.ty-sp .hs-t,.cmp.ty-sp .hi-t,.cmp.ty-sp .pj-t,.cmp.ty-sp .st-num,.cmp.ty-sp .sv-t,.cmp.ty-sp .ci-q,.cmp.ty-sp .ct-val,.cmp.ty-sp .lg-txt,.cmp.ty-sp .eq-n,.cmp.ty-sp .ts-q,.cmp.ty-sp .pr-t,.cmp.ty-sp .fq summary,.cmp.ty-sp .mq-i,.cmp.ty-sp .pl{letter-spacing:var(--tsp)!important}
-.cmp.ty-lh .ttl,.cmp.ty-lh .hs-t,.cmp.ty-lh .hi-t,.cmp.ty-lh .pj-t,.cmp.ty-lh .st-num,.cmp.ty-lh .sv-t,.cmp.ty-lh .ci-q,.cmp.ty-lh .ct-val,.cmp.ty-lh .lg-txt,.cmp.ty-lh .eq-n,.cmp.ty-lh .ts-q,.cmp.ty-lh .pr-t,.cmp.ty-lh .fq summary,.cmp.ty-lh .mq-i,.cmp.ty-lh .pl{line-height:var(--tlh)!important}
+.cmp.ty-w .ttl,.cmp.ty-w .hs-t,.cmp.ty-w .hi-t,.cmp.ty-w .pj-t,.cmp.ty-w .st-num,.cmp.ty-w .sv-t,.cmp.ty-w .ci-q,.cmp.ty-w .ct-val,.cmp.ty-w .lg-txt,.cmp.ty-w .eq-n,.cmp.ty-w .ts-q,.cmp.ty-w .pr-t,.cmp.ty-w .lt-t,.cmp.ty-w .fq summary,.cmp.ty-w .mq-i,.cmp.ty-w .pl{font-weight:var(--tw)!important}
+.cmp.ty-i .ttl,.cmp.ty-i .hs-t,.cmp.ty-i .hi-t,.cmp.ty-i .pj-t,.cmp.ty-i .st-num,.cmp.ty-i .sv-t,.cmp.ty-i .ci-q,.cmp.ty-i .ct-val,.cmp.ty-i .lg-txt,.cmp.ty-i .eq-n,.cmp.ty-i .ts-q,.cmp.ty-i .pr-t,.cmp.ty-i .lt-t,.cmp.ty-i .fq summary,.cmp.ty-i .mq-i,.cmp.ty-i .pl{font-style:var(--ti)!important}
+.cmp.ty-up .ttl,.cmp.ty-up .hs-t,.cmp.ty-up .hi-t,.cmp.ty-up .pj-t,.cmp.ty-up .st-num,.cmp.ty-up .sv-t,.cmp.ty-up .ci-q,.cmp.ty-up .ct-val,.cmp.ty-up .lg-txt,.cmp.ty-up .eq-n,.cmp.ty-up .ts-q,.cmp.ty-up .pr-t,.cmp.ty-up .lt-t,.cmp.ty-up .fq summary,.cmp.ty-up .mq-i,.cmp.ty-up .pl{text-transform:var(--tt)!important}
+.cmp.ty-sp .ttl,.cmp.ty-sp .hs-t,.cmp.ty-sp .hi-t,.cmp.ty-sp .pj-t,.cmp.ty-sp .st-num,.cmp.ty-sp .sv-t,.cmp.ty-sp .ci-q,.cmp.ty-sp .ct-val,.cmp.ty-sp .lg-txt,.cmp.ty-sp .eq-n,.cmp.ty-sp .ts-q,.cmp.ty-sp .pr-t,.cmp.ty-sp .lt-t,.cmp.ty-sp .fq summary,.cmp.ty-sp .mq-i,.cmp.ty-sp .pl{letter-spacing:var(--tsp)!important}
+.cmp.ty-lh .ttl,.cmp.ty-lh .hs-t,.cmp.ty-lh .hi-t,.cmp.ty-lh .pj-t,.cmp.ty-lh .st-num,.cmp.ty-lh .sv-t,.cmp.ty-lh .ci-q,.cmp.ty-lh .ct-val,.cmp.ty-lh .lg-txt,.cmp.ty-lh .eq-n,.cmp.ty-lh .ts-q,.cmp.ty-lh .pr-t,.cmp.ty-lh .lt-t,.cmp.ty-lh .fq summary,.cmp.ty-lh .mq-i,.cmp.ty-lh .pl{line-height:var(--tlh)!important}
 .cmp.ty-cl .sub,.cmp.ty-cl .hs-s,.cmp.ty-cl .hi-s,.cmp.ty-cl .tx-body,.cmp.ty-cl .im-cap,.cmp.ty-cl .ga-cap,.cmp.ty-cl .cr-cap,.cmp.ty-cl .pj-m,.cmp.ty-cl .st-lab,.cmp.ty-cl .sv-d,.cmp.ty-cl .ct-lab,.cmp.ty-cl .eq-c,.cmp.ty-cl .eq-b,.cmp.ty-cl .ts-a,.cmp.ty-cl .ts-c,.cmp.ty-cl .pr-d,.cmp.ty-cl .fq-r,.cmp.ty-cl .ci-a,.cmp.ty-cl .lbl,.cmp.ty-cl .btn{line-height:var(--clh)!important}
-.cmp.ty-al .in,.cmp.ty-al .ttl,.cmp.ty-al .hs-t,.cmp.ty-al .hi-t,.cmp.ty-al .pj-t,.cmp.ty-al .st-num,.cmp.ty-al .sv-t,.cmp.ty-al .ci-q,.cmp.ty-al .ct-val,.cmp.ty-al .lg-txt,.cmp.ty-al .eq-n,.cmp.ty-al .ts-q,.cmp.ty-al .pr-t,.cmp.ty-al .fq summary,.cmp.ty-al .mq-i,.cmp.ty-al .pl,.cmp.ty-al .sub,.cmp.ty-al .hs-s,.cmp.ty-al .hi-s,.cmp.ty-al .tx-body,.cmp.ty-al .im-cap,.cmp.ty-al .ga-cap,.cmp.ty-al .cr-cap,.cmp.ty-al .pj-m,.cmp.ty-al .st-lab,.cmp.ty-al .sv-d,.cmp.ty-al .ct-lab,.cmp.ty-al .eq-c,.cmp.ty-al .eq-b,.cmp.ty-al .ts-a,.cmp.ty-al .ts-c,.cmp.ty-al .pr-d,.cmp.ty-al .fq-r,.cmp.ty-al .ci-a,.cmp.ty-al .lbl,.cmp.ty-al .btn,.cmp.ty-al .cab{text-align:var(--ta)!important}
-.cmp.ty-tc .ttl,.cmp.ty-tc .hs-t,.cmp.ty-tc .hi-t,.cmp.ty-tc .pj-t,.cmp.ty-tc .st-num,.cmp.ty-tc .sv-t,.cmp.ty-tc .ci-q,.cmp.ty-tc .ct-val,.cmp.ty-tc .lg-txt,.cmp.ty-tc .eq-n,.cmp.ty-tc .ts-q,.cmp.ty-tc .pr-t,.cmp.ty-tc .fq summary,.cmp.ty-tc .mq-i,.cmp.ty-tc .pl{color:var(--tc)!important}
+.cmp.ty-al .in,.cmp.ty-al .ttl,.cmp.ty-al .hs-t,.cmp.ty-al .hi-t,.cmp.ty-al .pj-t,.cmp.ty-al .st-num,.cmp.ty-al .sv-t,.cmp.ty-al .ci-q,.cmp.ty-al .ct-val,.cmp.ty-al .lg-txt,.cmp.ty-al .eq-n,.cmp.ty-al .ts-q,.cmp.ty-al .pr-t,.cmp.ty-al .lt-t,.cmp.ty-al .fq summary,.cmp.ty-al .mq-i,.cmp.ty-al .pl,.cmp.ty-al .sub,.cmp.ty-al .hs-s,.cmp.ty-al .hi-s,.cmp.ty-al .tx-body,.cmp.ty-al .im-cap,.cmp.ty-al .ga-cap,.cmp.ty-al .cr-cap,.cmp.ty-al .pj-m,.cmp.ty-al .st-lab,.cmp.ty-al .sv-d,.cmp.ty-al .ct-lab,.cmp.ty-al .eq-c,.cmp.ty-al .eq-b,.cmp.ty-al .ts-a,.cmp.ty-al .ts-c,.cmp.ty-al .pr-d,.cmp.ty-al .fq-r,.cmp.ty-al .ci-a,.cmp.ty-al .lbl,.cmp.ty-al .btn,.cmp.ty-al .cab{text-align:var(--ta)!important}
+.cmp.ty-tc .ttl,.cmp.ty-tc .hs-t,.cmp.ty-tc .hi-t,.cmp.ty-tc .pj-t,.cmp.ty-tc .st-num,.cmp.ty-tc .sv-t,.cmp.ty-tc .ci-q,.cmp.ty-tc .ct-val,.cmp.ty-tc .lg-txt,.cmp.ty-tc .eq-n,.cmp.ty-tc .ts-q,.cmp.ty-tc .pr-t,.cmp.ty-tc .lt-t,.cmp.ty-tc .fq summary,.cmp.ty-tc .mq-i,.cmp.ty-tc .pl{color:var(--tc)!important}
 .cmp.ty-cc .sub,.cmp.ty-cc .hs-s,.cmp.ty-cc .hi-s,.cmp.ty-cc .tx-body,.cmp.ty-cc .im-cap,.cmp.ty-cc .ga-cap,.cmp.ty-cc .cr-cap,.cmp.ty-cc .pj-m,.cmp.ty-cc .st-lab,.cmp.ty-cc .sv-d,.cmp.ty-cc .ct-lab,.cmp.ty-cc .eq-c,.cmp.ty-cc .eq-b,.cmp.ty-cc .ts-a,.cmp.ty-cc .ts-c,.cmp.ty-cc .pr-d,.cmp.ty-cc .fq-r,.cmp.ty-cc .ci-a,.cmp.ty-cc .lbl,.cmp.ty-cc .btn{color:var(--cc)!important}
 
 /* ═══ Suelo de calidad (criterios de impeccable / taste / Emil) ═══ */
 :root{--ease-out:cubic-bezier(.23,1,.32,1)}
 /* tipografía compuesta: equilibrio de líneas, sin huérfanas, cifras tabulares, sin guionado en títulos */
-.site-wrap :is(.ttl,.hi-t,.hs-t,.pj-t,.sv-t,.pr-t,.ci-q,.ts-q,.pl){text-wrap:balance;hyphens:none;font-kerning:normal}
-.site-wrap :is(.tx-body p,.sub,.hi-s,.sv-d,.pr-d,.eq-b,.fq-r){text-wrap:pretty}
+.site-wrap :is(.ttl,.hi-t,.hs-t,.pj-t,.sv-t,.pr-t,.lt-t,.ci-q,.ts-q,.pl){text-wrap:balance;hyphens:none;font-kerning:normal}
+.site-wrap :is(.tx-body p,.sub,.hi-s,.sv-d,.pr-d,.lt-d,.eq-b,.fq-r){text-wrap:pretty}
 .site-wrap :is(.st-num,.pj-m,.ct-val,.ts-a){font-variant-numeric:tabular-nums lining-nums}
 .site-wrap{text-rendering:optimizeLegibility}
 .site-wrap .tx-body a,.site-wrap .fq-r a{text-underline-offset:.18em;text-decoration-thickness:.07em}
 /* superficies del navegador que también pertenecen al diseño */
 .site-wrap ::selection{background:var(--acento);color:var(--cream)}
+.s-main{display:block}.s-main:focus{outline:none}
+.s-skip{position:fixed;top:8px;left:8px;z-index:10000;padding:10px 16px;background:#fff;color:#111;font:600 14px/1.2 system-ui,sans-serif;text-decoration:none;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.35);transform:translateY(-200%)}
+.s-skip:focus{transform:none;outline:2px solid var(--acento,#b8741a);outline-offset:2px}
 .site-wrap :is(a,button,summary,input,[tabindex]):focus-visible{outline:2px solid var(--acento);outline-offset:3px;border-radius:2px}
 .cmp.dk :is(a,button,summary):focus-visible{outline-color:var(--light-warm)}
 /* respuesta táctil: el botón confirma que te oyó */
@@ -837,3 +840,44 @@ body,.site-wrap{transition:background-color .35s,color .35s}
 @keyframes fmIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 .fm-aviso{margin:0 auto 22px;max-width:560px;font-size:12px;line-height:1.5;padding:10px 14px;border:1px dashed #d4574a;color:#d4574a;border-radius:3px;text-align:center}.fm-aviso.ok{border-color:var(--line);color:var(--fg2)}
 @media (max-width:620px){.fm-grid{grid-template-columns:1fr}.fm-act .btn{width:100%;text-align:center}}
+
+/* ═══ Forma del skin: esquinas y densidad ═══ */
+.site-wrap.esq-suave{--rad:8px}.site-wrap.esq-redonda{--rad:22px}
+:is(.esq-suave,.esq-redonda) :is(.lt-card,.lt-img,.pj-card,.pj-img,.pj-ov,.im-el,.ga-img,.cr-box,.ti-img-el,.vd-box,.eq-foto,.ba,.en-img,.bl-img,.bl-art-img,.mu-fr,.fm-ok,.fm-aviso,.st-item,.pk-card,.tm-card,.fq-item,.en-card,.bl-card){border-radius:var(--rad)}
+:is(.esq-suave,.esq-redonda) .btn{border-radius:calc(var(--rad)*.75)}
+.esq-redonda .btn{border-radius:999px}
+:is(.esq-suave,.esq-redonda) .fm-f :is(input,select,textarea){border-radius:calc(var(--rad)*.6)}
+:is(.esq-suave,.esq-redonda) .sv-grid{border-radius:var(--rad);overflow:hidden}
+:is(.esq-suave,.esq-redonda) .ga-tabs button{border-radius:999px}
+.site-wrap.den-compacta .py1{--py:28px}.site-wrap.den-compacta .py2{--py:60px}.site-wrap.den-compacta .py3{--py:96px}
+.site-wrap.den-amplia .py1{--py:72px}.site-wrap.den-amplia .py2{--py:140px}.site-wrap.den-amplia .py3{--py:210px}
+@media(max-width:720px){
+  .site-wrap.den-compacta .py2{--py:44px}.site-wrap.den-compacta .py3{--py:64px}
+  .site-wrap.den-amplia .py2{--py:84px}.site-wrap.den-amplia .py3{--py:120px}
+}
+
+/* ═══ Línea de tiempo ═══ (móvil y «lista»: una columna con la línea a la izquierda; «alterna» en pantallas anchas: zigzag) */
+.lt{list-style:none;margin:0 auto;padding:0;position:relative;max-width:1000px}
+.lt::before{content:'';position:absolute;top:10px;bottom:10px;left:13px;width:2px;background:var(--line)}
+.lt-it{position:relative;display:grid;grid-template-columns:28px minmax(0,1fr);padding-bottom:32px}
+.lt-it:last-child{padding-bottom:0}
+.lt-dot{grid-column:1;grid-row:1;justify-self:center;width:16px;height:16px;margin-top:22px;border-radius:50%;border:3px solid var(--lbl);background:var(--lbl);position:relative;z-index:1;box-sizing:border-box}
+.lt-curso .lt-dot{box-shadow:0 0 0 6px color-mix(in srgb,var(--lbl) 22%,transparent)}
+.lt-proximo .lt-dot{background:var(--bg)}
+.lt-card{grid-column:2;grid-row:1;border:1px solid var(--line);padding:20px 22px;background:color-mix(in srgb,var(--fg) 4%,transparent);min-width:0;margin-left:10px}
+.lt-proximo .lt-card{border-style:dashed}
+.lt-et{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--lbl)}
+.lt-tag{font-style:normal;border:1px solid var(--line);border-radius:999px;padding:2px 9px;letter-spacing:.12em}
+.lt-img{width:100%;aspect-ratio:16/10;background-size:cover;background-position:center;margin-top:14px;border-radius:2px}
+.lt-t{font-family:var(--f-titulo);font-size:calc(24px*var(--tk,1));font-weight:400;color:var(--fg);margin:8px 0 8px;line-height:1.2}
+.lt-d{font-size:calc(13.5px*var(--ck,1));line-height:1.75;color:var(--fg2);margin:0}
+.lt-m{display:inline-block;margin-top:14px;font-family:var(--f-titulo);font-size:calc(28px*var(--tk,1));line-height:1;color:var(--lbl)}
+@media(min-width:761px){
+  .lt-alt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:64px}
+  .lt-alt::before{left:50%;margin-left:-1px}
+  .lt-alt .lt-it{display:block;padding-bottom:36px}
+  .lt-alt .lt-it:nth-child(even){margin-top:84px}
+  .lt-alt .lt-card{margin-left:0;padding:22px 26px}
+  .lt-alt .lt-dot{position:absolute;top:22px;right:-40px;margin:0}
+  .lt-alt .lt-it:nth-child(even) .lt-dot{right:auto;left:-40px}
+}

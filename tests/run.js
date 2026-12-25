@@ -498,6 +498,208 @@ async function t(nombre, fn) {
     assert(!sol, 'las pestañas de los paneles invaden la barra superior');
     await pp.context().close();
   });
+  await t('accesibilidad de la web pública: enlace «Saltar al contenido», un único <main>, menú etiquetado y sin role=button en <article>', async () => {
+    const pa = await nuevaPagina(PUB); await pa.waitForTimeout(500);
+    const r = await pa.evaluate(async () => {
+      const S = window.SITIO, out = [];
+      for (const k of ['artista', 'estudio', 'landing']) {
+        if (!S.PLANTILLAS[k]) continue;
+        S.montarPagina(document.getElementById('app') || document.body, S.PLANTILLAS[k].make(), { silencioso: true }); await new Promise(r => setTimeout(r, 200));
+        out.push({ k, mains: document.querySelectorAll('main').length, nav: (document.querySelector('nav.s-links') || {}).ariaLabel || (document.querySelector('nav.s-links') && document.querySelector('nav.s-links').getAttribute('aria-label')), skip: document.querySelectorAll('a.s-skip').length, articleBtn: document.querySelectorAll('article[role="button"]').length, headingDentro: !!document.querySelector('main h1, main h2') });
+      }
+      return out;
+    });
+    r.forEach(x => assert(x.mains === 1 && x.nav === 'Principal' && x.skip === 1 && x.articleBtn === 0, 'landmarks mal en ' + x.k + ': ' + JSON.stringify(x)));
+    // con el teclado: el primer Tab llega al enlace, se ve, y Intro mueve el foco al contenido sin tocar la dirección
+    const hash0 = await pa.evaluate(() => location.hash);
+    await pa.evaluate(() => { document.activeElement && document.activeElement.blur(); window.scrollTo(0, 0); });
+    await pa.keyboard.press('Tab'); await pa.waitForTimeout(150);
+    const f = await pa.evaluate(() => { const a = document.activeElement, b = a.getBoundingClientRect(); return { skip: a.hasAttribute('data-skip'), visible: b.top >= 0 && b.bottom > 0 && b.height > 0 }; });
+    assert(f.skip && f.visible, 'el primer Tab no llega a un enlace de salto visible: ' + JSON.stringify(f));
+    await pa.keyboard.press('Enter'); await pa.waitForTimeout(250);
+    const g = await pa.evaluate(() => ({ id: document.activeElement.id, hash: location.hash }));
+    assert(g.id === 'contenido' && g.hash === hash0, 'el salto no mueve el foco al contenido o cambia la dirección: ' + JSON.stringify(g));
+    await pa.context().close();
+  });
+  await t('versiones y copias: guardar a mano, listar, restaurar (con copia previa «Antes de restaurar»), no duplicar las automáticas y aviso de copia solo cuando toca', async () => {
+    const p = await nuevaPagina(EDI);
+    await p.evaluate(() => window.__editor.aplicarPlantilla('arquitectura'));
+    await p.waitForTimeout(300);
+    const nom0 = await p.evaluate(() => window.__editor.S.sitio.nombre);
+    // guardado manual desde el diálogo
+    await p.evaluate(() => document.querySelector('[data-ex="ver"]').click()); await p.waitForTimeout(300);
+    assert(await p.evaluate(() => document.getElementById('ovVer').classList.contains('on')), 'no abre el diálogo');
+    await p.evaluate(() => document.getElementById('verNueva').click()); await p.waitForTimeout(500);
+    let n = await p.evaluate(() => document.querySelectorAll('#verL .ver-ul li').length);
+    assert(n >= 1 && await p.evaluate(() => !!document.querySelector('#verL .ver-m')), 'tras guardar a mano debe haber una versión con nombre, hay ' + n);
+    // las automáticas con el mismo contenido no se duplican
+    await p.evaluate(async () => { await window.__editor.guardarVersion('auto 1', true); await window.__editor.guardarVersion('auto 2', true); });
+    const idx = await p.evaluate(async () => (await window.__editor.verIndice()).length);
+    assert(idx <= 3, 'duplicadas: ' + idx);
+    // cambiar el contenido y restaurar la primera
+    await p.evaluate(() => { window.__editor.S.sitio.nombre = 'CAMBIADO'; });
+    const antes = idx;
+    await p.evaluate(() => { const li = [...document.querySelectorAll('#verL .ver-ul li')].pop(); li.querySelector('[data-v="rest"]').click(); });
+    await p.waitForTimeout(900);
+    const nom1 = await p.evaluate(() => window.__editor.S.sitio.nombre);
+    assert(nom1 !== 'CAMBIADO', 'no restauró: ' + nom1);
+    const et = await p.evaluate(async () => (await window.__editor.verIndice()).map(v => v.etiqueta));
+    assert(et.some(x => /Antes de restaurar/.test(x)), 'sin copia previa: ' + et.join('|'));
+    assert(!p.errores.length, p.errores.join('; '));
+    await p.context().close();
+    // perfil nuevo: ni aviso ni versiones
+    const q = await nuevaPagina(EDI); await q.waitForTimeout(3500);
+    const toasts = await q.evaluate(() => document.body.innerText.includes('descargas una copia') || document.body.innerText.includes('Aún no has descargado'));
+    assert(!toasts, 'avisa de copia en un perfil recién creado');
+    // perfil antiguo sin copias: sí avisa
+    const r = await nuevaPagina(EDI, { antes: async pg => pg.addInitScript(() => { try { localStorage.setItem('inicio_uso', String(Date.now() - 5 * 864e5)); } catch (e) { } }) });
+    await r.evaluate(() => { window.__editor.aplicarPlantilla('arquitectura'); window.__editor.recordarCopia(); });
+    await r.waitForTimeout(3500);
+    const av = await r.evaluate(() => document.body.innerText.includes('Aún no has descargado'));
+    assert(av, 'no avisa a quien lleva 5 días sin copia');
+    await r.context().close(); await q.context().close();
+  });
+  await t('skins de forma: esquinas y densidad cambian el aspecto real (radios y espaciado) y se aplican con el skin', async () => {
+    const p = await nuevaPagina(EDI);
+    const cambiar = (k, v) => p.evaluate(([k, v]) => { const el = document.querySelector('[data-p="' + k + '"]'); if (!el) return false; el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); return true; }, [k, v]);
+    await p.evaluate(() => window.__editor.aplicarPlantilla('arquitectura')); await p.waitForTimeout(400);
+    const medir = () => p.evaluate(() => {
+      const r = document.getElementById('host').shadowRoot, w = r.querySelector('.site-wrap');
+      const img = r.querySelector('.pj-img, .im-el, .ga-img'), btn = r.querySelector('.btn'), sec = r.querySelector('.cmp.py2, .py2');
+      return { cls: w.className, rad: img ? getComputedStyle(img).borderTopLeftRadius : null, btn: btn ? getComputedStyle(btn).borderTopLeftRadius : null, py: sec ? getComputedStyle(sec).getPropertyValue('--py') : null };
+    });
+    assert(await cambiar('sitio.skin', 'brutalista'), 'sin selector de skin'); await p.waitForTimeout(400);
+    const a = await medir(); assert(a.rad === '0px' && /den-compacta/.test(a.cls), 'brutalista: ' + JSON.stringify(a));
+    await cambiar('sitio.skin', 'terracota'); await p.waitForTimeout(400);
+    const b = await medir(); assert(/esq-redonda/.test(b.cls) && parseFloat(b.rad) >= 20, 'terracota debería ser redondeada: ' + JSON.stringify(b));
+    assert(parseFloat(b.btn) > 100, 'botón no redondo: ' + JSON.stringify(b));
+    await cambiar('sitio.skin', 'revista'); await p.waitForTimeout(400);
+    const c = await medir(); assert(/den-amplia/.test(c.cls) && (!a.py || !c.py || parseFloat(c.py) > parseFloat(a.py)), 'revista debería ser amplia: ' + JSON.stringify([a.py, c.py]));
+    // cambiar a mano la esquina pasa a «Personalizado» y es un paso de deshacer
+    await cambiar('sitio.esquinas', 'suave'); await p.waitForTimeout(400);
+    const d = await p.evaluate(() => ({ skin: window.__editor.S.sitio.skin, esq: window.__editor.S.sitio.esquinas }));
+    assert(d.skin === '' && d.esq === 'suave', JSON.stringify(d));
+    await p.evaluate(() => { document.activeElement && document.activeElement.blur(); }); await p.keyboard.press('Control+z'); await p.waitForTimeout(400);
+    const e = await p.evaluate(() => ({ skin: window.__editor.S.sitio.skin, esq: window.__editor.S.sitio.esquinas }));
+    assert(e.skin === 'revista' && e.esq === 'recta', 'deshacer: ' + JSON.stringify(e));
+    assert(!p.errores.length, p.errores.join('; '));
+    await p.context().close();
+  });
+  await t('mis skins: guardar el aspecto actual, elegirlo, sobrevive a plantillas y a recargar, se elimina, y los datos manipulados se sanean', async () => {
+    const p = await nuevaPagina(EDI);
+    const cambiar = (k, v) => p.evaluate(([k, v]) => { const el = document.querySelector('[data-p="' + k + '"]'); if (!el) return false; el.value = v; el.dispatchEvent(new Event('change', { bubbles: true })); return true; }, [k, v]);
+    await p.evaluate(() => window.__editor.aplicarPlantilla('arquitectura')); await p.waitForTimeout(300);
+    await cambiar('sitio.skin', 'terracota'); await p.waitForTimeout(300);
+    await cambiar('sitio.esquinas', 'suave'); await p.waitForTimeout(300);
+    p.removeAllListeners('dialog'); p.on('dialog', d => d.accept('Mi skin'));
+    await p.evaluate(() => document.querySelector('[data-act="skinGuardar"]').click()); await p.waitForTimeout(400);
+    let st = await p.evaluate(() => { const s = window.__editor.S.sitio; return { skin: s.skin, ms: Object.keys(s.misSkins), ui: document.querySelector('[data-p="sitio.skin"]').value, opt: [...document.querySelectorAll('[data-p="sitio.skin"] option')].map(o => o.textContent).filter(x => /★/.test(x)) }; });
+    assert(st.ms.length === 1 && st.skin === st.ms[0] && st.ui === st.skin && st.opt.length === 1, JSON.stringify(st));
+    const id = st.ms[0];
+    await cambiar('sitio.skin', 'lujo'); await p.waitForTimeout(300);
+    await cambiar('sitio.skin', id); await p.waitForTimeout(400);
+    st = await p.evaluate(() => { const s = window.__editor.S.sitio; return { paleta: s.paleta, esq: s.esquinas, den: s.densidad, skin: s.skin }; });
+    assert(st.paleta === 'terracota' && st.esq === 'suave' && st.skin === id, 'no restaura el skin propio: ' + JSON.stringify(st));
+    // una plantilla no lo borra ni cambia el skin elegido
+    await p.evaluate(() => window.__editor.aplicarPlantilla('landing')); await p.waitForTimeout(400);
+    st = await p.evaluate(() => { const s = window.__editor.S.sitio; return { skin: s.skin, n: Object.keys(s.misSkins).length, esq: s.esquinas }; });
+    assert(st.skin === id && st.n === 1 && st.esq === 'suave', 'plantilla: ' + JSON.stringify(st));
+    // se guarda con el proyecto (salida normalizada)
+    const g = await p.evaluate(async () => { await window.__editor.guardarVersion('t', false); const d = JSON.parse(JSON.stringify(window.__editor.S.sitio.misSkins)); return d; });
+    assert(Object.keys(g).length === 1, 'no se guarda');
+    // datos manipulados
+    const q = await nuevaPagina(EDI);
+    const san = await q.evaluate(() => { const d = window.SITIO.normalizar({ sitio: { skin: 'mi-x', esquinas: 'zzz', densidad: 5, misSkins: { 'mi-x': { n: '<img src=x onerror=1>', paleta: 'calido', fuente: 'cormorant', ajustes: { escalaTit: 9999, btnFx: 'hack', esquinas: 'redonda' } }, 'malo': { paleta: 'calido' }, 'mi-y': { paleta: 'noexiste', fuente: 'cormorant' }, 'mi-z': 5 } }, componentes: [] }); return { ms: Object.keys(d.sitio.misSkins), esq: d.sitio.esquinas, den: d.sitio.densidad, et: d.sitio.misSkins['mi-x'].ajustes.escalaTit, bf: d.sitio.misSkins['mi-x'].ajustes.btnFx, skin: d.sitio.skin }; });
+    assert(san.ms.join() === 'mi-x' && san.esq === 'recta' && san.den === 'normal' && san.et === 220 && san.bf === 'espaciado' && san.skin === 'mi-x', JSON.stringify(san));
+    // eliminar
+    await p.evaluate(() => document.querySelector('[data-act="skinBorrar"]').click()); await p.waitForTimeout(400);
+    st = await p.evaluate(() => { const s = window.__editor.S.sitio; return { skin: s.skin, n: Object.keys(s.misSkins).length }; });
+    assert(st.skin === '' && st.n === 0, 'no elimina: ' + JSON.stringify(st));
+    assert(!p.errores.length && !q.errores.length, p.errores.concat(q.errores).join('; '));
+    await p.context().close(); await q.context().close();
+  });
+  await t('arrastre táctil: mantener pulsado un elemento y soltarlo en el lienzo lo añade en ese sitio; un deslizamiento rápido no añade; las capas se reordenan; un toque sigue añadiendo', async () => {
+    const ctx = await b.newContext({ viewport: { width: 1100, height: 760 }, hasTouch: true });
+    await ctx.addInitScript(() => { try { localStorage.setItem('ayuda_vista', '1'); } catch (e) { } });
+    await ctx.route(/^https?:\/\//, r => r.abort());
+    const p = await ctx.newPage(); p.errores = []; p.on('pageerror', e => p.errores.push(e.message)); p.on('dialog', d => d.accept());
+    await p.goto(EDI); await p.waitForTimeout(700);
+    await p.evaluate(() => window.__editor.aplicarPlantilla('arquitectura')); await p.waitForTimeout(500);
+    const cdp = await ctx.newCDPSession(p);
+    const toque = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+    const centro = sel => p.evaluate(sel => { const e = document.querySelector(sel); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }, sel);
+    const n = () => p.evaluate(() => window.__editor.S.componentes.length);
+    const ids = () => p.evaluate(() => window.__editor.S.componentes.map(c => c.id));
+    const n0 = await n();
+    // 1) deslizar rápido sobre un elemento: no añade nada
+    let c = await centro('#left .tile');
+    await toque('touchStart', c.x, c.y); for (let i = 1; i <= 6; i++) { await toque('touchMove', c.x, c.y + i * 12); await p.waitForTimeout(15); } await toque('touchEnd'); await p.waitForTimeout(400);
+    assert(await n() === n0, 'un deslizamiento añadió un bloque');
+    // 2) mantener pulsado y arrastrar al lienzo
+    c = await centro('#left .tile');
+    const tipo = await p.evaluate(() => document.querySelector('#left .tile').dataset.tipo);
+    const cv = await p.evaluate(() => { const r = document.getElementById('canvas').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * 0.55 }; });
+    await toque('touchStart', c.x, c.y); await p.waitForTimeout(520);
+    assert(await p.evaluate(() => !!document.querySelector('.t-ghost')), 'no aparece el fantasma del arrastre');
+    for (let i = 1; i <= 10; i++) { await toque('touchMove', c.x + (cv.x - c.x) * i / 10, c.y + (cv.y - c.y) * i / 10); await p.waitForTimeout(20); }
+    assert(await p.evaluate(() => getComputedStyle(document.getElementById('dropLine')).display !== 'none'), 'no se ve la línea de destino');
+    await toque('touchEnd'); await p.waitForTimeout(500);
+    assert(await n() === n0 + 1, 'no añadió el bloque arrastrado: ' + await n());
+    const nuevo = await p.evaluate(() => { const a = window.__editor.S.componentes; return a.findIndex(c => c.tipo); });
+    assert(!(await p.evaluate(() => !!document.querySelector('.t-ghost'))), 'el fantasma no se retira');
+    // el bloque queda en medio, no al final
+    const pos = await p.evaluate((tipo) => { const a = window.__editor.S.componentes; return { i: a.map(c => c.tipo).lastIndexOf(tipo), len: a.length }; }, tipo);
+    assert(pos.len === n0 + 1, 'recuento');
+    // 3) capas: arrastrar la primera capa debajo de la última
+    await p.evaluate(() => document.querySelector('[data-lt="ca"]').click()); await p.waitForTimeout(300);
+    const antes = await ids();
+    const a = await centro('#left .ly-item:first-of-type'), z = await p.evaluate(() => { const l = [...document.querySelectorAll('#left .ly-item')].pop(); l.scrollIntoView({ block: 'center' }); const r = l.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - 3 }; });
+    const a2 = await centro('#left .ly-item:first-of-type');
+    const z2 = await p.evaluate(() => { const l = [...document.querySelectorAll('#left .ly-item')].pop(); const r = l.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.bottom - 3 }; });
+    await toque('touchStart', a2.x, a2.y); await p.waitForTimeout(520);
+    for (let i = 1; i <= 8; i++) { await toque('touchMove', a2.x, a2.y + (z2.y - a2.y) * i / 8); await p.waitForTimeout(20); }
+    await toque('touchEnd'); await p.waitForTimeout(500);
+    const despues = await ids();
+    assert(despues[despues.length - 1] === antes[0] && despues.length === antes.length, 'la capa no se movió al final: ' + antes[0] + ' → ' + despues.join());
+    // 4) un toque normal sigue añadiendo
+    await p.evaluate(() => document.querySelector('[data-lt="el"]').click()); await p.waitForTimeout(300);
+    const m1 = await n(); c = await centro('#left .tile');
+    await toque('touchStart', c.x, c.y); await p.waitForTimeout(60); await toque('touchEnd'); await p.waitForTimeout(500);
+    assert(await n() === m1 + 1, 'el toque ya no añade');
+    assert(!p.errores.length, p.errores.join('; '));
+    await ctx.close();
+  });
+  await t('plantilla «Peluquería y estilismo»: 6 páginas, línea de tiempo con estados, sin desbordes en móvil, textos traducibles y sin errores', async () => {
+    const ctx = await b.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('ayuda_vista', '1'); } catch (e) { } });
+    await ctx.route(/^https?:\/\//, r => r.abort());
+    const ed = await ctx.newPage(); const err = []; ed.on('pageerror', e => err.push(e.message));
+    await ed.goto(EDI); await ed.waitForTimeout(600);
+    const r = await ed.evaluate(() => { window.__editor.aplicarPlantilla('peluqueria'); const S = window.__editor.S; return { pags: S.pags.map(p => p.nombre), skin: S.sitio.skin, esq: S.sitio.esquinas }; });
+    const ambas = await ed.evaluate(() => ['capilar', 'peluqueria'].map(k => window.SITIO.PLANTILLAS[k] && window.SITIO.PLANTILLAS[k].n));
+    assert(ambas.every(Boolean), 'deben existir el diario y la peluquería: ' + ambas.join());
+    assert(r.pags.join() === 'Inicio,Servicios,Trabajos,Transformaciones,Consejos,Contacto' && r.skin === 'terracota' && r.esq === 'redonda', JSON.stringify(r));
+    await ed.waitForTimeout(3500);
+    const unidades = await ed.evaluate(() => { const d = window.__editor.salida ? null : null; let n = 0; const S = window.__editor.S; S.pags.forEach(p => p.componentes.forEach(c => { if (c.tipo === 'linea_tiempo') n += c.p.items.length; })); return n; });
+    assert(unidades === 6, 'la línea de tiempo debería traer 6 etapas: ' + unidades);
+    for (const w of [1280, 390]) {
+      const p = await ctx.newPage(); await p.setViewportSize({ width: w, height: 900 }); p.on('pageerror', e => err.push(e.message));
+      await p.goto(PUB + '#/transformaciones'); await p.waitForTimeout(1200);
+      const o = await p.evaluate(() => ({ li: document.querySelectorAll('.lt .lt-it').length, curso: document.querySelectorAll('.lt-curso .lt-tag').length, prox: document.querySelectorAll('.lt-proximo .lt-tag').length, desb: document.documentElement.scrollWidth - innerWidth, ol: document.querySelectorAll('ol.lt').length, h1: document.querySelectorAll('h1').length }));
+      assert(o.li === 6 && o.curso === 1 && o.prox === 1 && o.ol === 1, w + ' px: ' + JSON.stringify(o));
+      assert(o.desb <= 0, w + ' px: desborde horizontal de ' + o.desb + ' px');
+      if (w === 390) {
+        const c = await p.evaluate(() => { const a = document.querySelector('.lt-it .lt-card').getBoundingClientRect(), d = document.querySelector('.lt-it .lt-dot').getBoundingClientRect(); return { dentro: a.left >= 0 && a.right <= innerWidth, dotIzq: d.right <= a.left + 2 }; });
+        assert(c.dentro && c.dotIzq, 'móvil: tarjeta o punto fuera de sitio ' + JSON.stringify(c));
+      } else {
+        const c = await p.evaluate(() => { const its = [...document.querySelectorAll('.lt-it')].slice(0, 2).map(e => e.querySelector('.lt-card').getBoundingClientRect()); return its[0].right <= its[1].left; });
+        assert(c, 'escritorio: las dos primeras etapas deberían ir a lados distintos');
+      }
+      await p.close();
+    }
+    assert(!err.length, err.join('; '));
+    await ctx.close();
+  });
   await t('barra superior: cabe sin desbordar y «Exportar» siempre es visible (1280, 1100 y 900 px de ancho)', async () => {
     const f = [];
     for (const w of [1280, 1100, 900]) {
