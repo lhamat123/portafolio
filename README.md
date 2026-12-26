@@ -153,3 +153,13 @@ El bloque nuevo **`linea_tiempo`** (`def('linea_tiempo', …)` en `runtime.js`, 
 ### Versión de negocio: `PLANTILLAS.peluqueria`
 
 Derivada de la anterior para quien vive de los peinados y quiere promocionarse (6 páginas: Inicio, Servicios con tarifas, Trabajos con filtros, Transformaciones con la línea de tiempo como plan de tratamiento y casos antes/después, Consejos en formato blog, y Contacto con formulario de cita, horario y mapa). Lleva el tipo de datos estructurados `LocalBusiness` para Google. Cambia nombre, precios, textos y fotos de ejemplo.
+
+## Imagen promocional (al compartir el enlace)
+
+`imagen-promocional.png` (1200×630, <1 MB) es la imagen que muestran WhatsApp, Telegram, X, LinkedIn, Facebook, etc. al pegar la dirección de la página; las dos páginas llevan las etiquetas `og:*` y `twitter:*` en su `<head>`. Las redes necesitan una **URL absoluta**: está en `src/build.py` (`URL_SITIO`, ahora `https://lhamat123.github.io/portafolio/`). Si publicas en otra dirección, cámbiala allí, ejecuta `python3 src/build.py` y sube los dos HTML.
+
+Para rediseñarla edita `src/imagen-promocional.html` y ejecuta `npm run imagen` (necesita Playwright). Súbela siempre junto a `index.html`: debe quedar en la misma carpeta.
+
+**Ojo con el enlace del repositorio en GitHub** (`github.com/…/portafolio`): esa vista no lee las etiquetas del HTML, usa la «vista previa social» del repositorio, que se sube a mano en *Settings → General → Social preview → Edit → Upload an image* (sirve este mismo PNG; GitHub recomienda 1280×640 y recorta un poco 1200×630). Las redes sociales no actualizan al instante las vistas ya vistas: usa el depurador de Facebook/LinkedIn para forzar el refresco.
+
+Las webs que exportas con **Exportar** ya generan su propia imagen social y sus etiquetas; esto solo afecta a las páginas del propio proyecto.

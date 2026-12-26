@@ -4,6 +4,22 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Constructor de portafolio</title>
+<meta name="description" content="Crea tu web profesional sin programar: elige una plantilla, cambia los textos y publícala gratis. Funciona en el navegador, sin instalar nada." />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Constructor de portafolio" />
+<meta property="og:locale" content="es_ES" />
+<meta property="og:title" content="Constructor de portafolio" />
+<meta property="og:description" content="Crea tu web profesional sin programar: elige una plantilla, cambia los textos y publícala gratis. Funciona en el navegador, sin instalar nada." />
+<meta property="og:url" content="@@URL@@" />
+<meta property="og:image" content="@@URL@@imagen-promocional.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Constructor de portafolio: tu web profesional, sin programar" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Constructor de portafolio" />
+<meta name="twitter:description" content="Crea tu web profesional sin programar: elige una plantilla, cambia los textos y publícala gratis. Funciona en el navegador, sin instalar nada." />
+<meta name="twitter:image" content="@@URL@@imagen-promocional.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lora:wght@400;600;700&family=EB+Garamond:wght@400;600;700&family=Libre+Baskerville:wght@400;700&family=Crimson+Pro:wght@300;400;600;700&family=Merriweather:wght@300;400;700&family=Fraunces:wght@300;400;600;700&family=Bodoni+Moda:wght@400;600;700&family=Cinzel:wght@400;600;700&family=DM+Serif+Display&family=Abril+Fatface&family=Montserrat:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;600;700&family=Raleway:wght@300;400;600;700&family=Jost:wght@300;400;500;600;700&family=Work+Sans:wght@300;400;600;700&family=DM+Sans:wght@300;400;500;700&family=Outfit:wght@300;400;600;700&family=Space+Grotesk:wght@300;400;500;700&family=Syne:wght@400;600;700;800&family=Oswald:wght@300;400;500;700&family=Bebas+Neue&family=Anton&family=Space+Mono:wght@400;700&family=Caveat:wght@400;600;700&family=Dancing+Script:wght@400;600;700&family=Great+Vibes&family=Pacifico&display=swap" rel="stylesheet" />
 <style>
@@ -35,6 +51,7 @@ button{font-family:inherit;cursor:pointer}
 .dd-menu{display:none;position:absolute;top:calc(100% + 6px);left:0;min-width:270px;background:#fff;color:var(--ink);border:1px solid var(--bd);box-shadow:0 12px 34px rgba(0,0,0,.22);z-index:100;padding:6px;border-radius:4px;max-height:calc(100vh - 80px);overflow-y:auto}
 .dd.r .dd-menu{left:auto;right:0}
 .dd.open .dd-menu{display:block}
+@media(min-width:900px){#ddPl.open #plMenu{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;width:min(680px,calc(100vw - 24px))}}
 .dd-menu button{display:block;width:100%;text-align:left;background:none;border:0;padding:10px 12px;font-size:12px;border-radius:3px}
 .dd-menu button:hover{background:var(--bg)}
 .dd-menu button small{display:block;color:var(--warm);font-size:10.5px;margin-top:2px}

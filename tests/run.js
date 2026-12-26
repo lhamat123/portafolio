@@ -700,6 +700,31 @@ async function t(nombre, fn) {
     assert(!err.length, err.join('; '));
     await ctx.close();
   });
+  await t('menú de plantillas: en pantallas anchas se ven todas sin desplazarse (incluidas las dos capilares)', async () => {
+    const p = await nuevaPagina(EDI); await p.setViewportSize({ width: 1366, height: 700 }); await p.waitForTimeout(300);
+    await p.evaluate(() => document.querySelector('#ddPl > button').click()); await p.waitForTimeout(300);
+    const r = await p.evaluate(() => { const m = document.getElementById('plMenu'), b = m.getBoundingClientRect(); const vis = k => { const e = m.querySelector('[data-pl="' + k + '"]').getBoundingClientRect(); return e.top >= b.top - 1 && e.bottom <= b.bottom + 1 && e.bottom <= innerHeight; }; return { sin: m.scrollHeight <= m.clientHeight + 1, cap: vis('capilar'), pel: vis('peluqueria'), ancho: b.right <= innerWidth }; });
+    assert(r.sin && r.cap && r.pel && r.ancho, JSON.stringify(r));
+    await p.context().close();
+  });
+  await t('imagen promocional: etiquetas para compartir en editor y web pública, URL absoluta y PNG de 1200×630 en la raíz', async () => {
+    const fs = require('fs'), path = require('path');
+    const raiz = path.resolve(__dirname, '..'), png = fs.readFileSync(path.join(raiz, 'imagen-promocional.png'));
+    assert(png.slice(1, 4).toString() === 'PNG', 'no es un PNG');
+    const w = png.readUInt32BE(16), h = png.readUInt32BE(20);
+    assert(w === 1200 && h === 630, 'tamaño ' + w + '×' + h + ' (debe ser 1200×630)');
+    assert(png.length < 1024 * 1024, 'pesa más de 1 MB: algunas redes la rechazan');
+    for (const f of ['index.html', 'portfolio_arquitectura.html']) {
+      const html = fs.readFileSync(path.join(raiz, f), 'utf8'), head = html.slice(0, html.indexOf('</head>'));
+      const meta = k => { const m = head.match(new RegExp('<meta (?:property|name)="' + k + '" content="([^"]*)"')); return m && m[1]; };
+      const img = meta('og:image');
+      assert(/^https:\/\/[^ ]+\/imagen-promocional\.png$/.test(img || ''), f + ': og:image debe ser una URL absoluta, es ' + img);
+      assert(meta('twitter:image') === img && meta('twitter:card') === 'summary_large_image', f + ': falta twitter:card/image');
+      assert(meta('og:title') && meta('og:description') && meta('description') && /^https:\/\//.test(meta('og:url') || ''), f + ': faltan título, descripción o og:url');
+      assert(meta('og:image:width') === '1200' && meta('og:image:height') === '630', f + ': dimensiones de og:image');
+      assert(!html.includes('@@URL@@'), f + ': quedó la marca @@URL@@ sin sustituir');
+    }
+  });
   await t('barra superior: cabe sin desbordar y «Exportar» siempre es visible (1280, 1100 y 900 px de ancho)', async () => {
     const f = [];
     for (const w of [1280, 1100, 900]) {

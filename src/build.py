@@ -17,6 +17,9 @@ RAIZ = Path(__file__).resolve().parent.parent
 SRC = RAIZ / 'src'
 SALIDAS = (('editor.src.html', 'index.html'), ('publico.src.html', 'portfolio_arquitectura.html'))
 MARCAS = ('@@CSS@@', '@@RUNTIME@@')
+# Dirección pública donde se aloja el proyecto (GitHub Pages u otro). Se usa en las etiquetas para compartir (og:image, og:url).
+# Si cambias de dominio, cámbiala aquí, vuelve a compilar y sube los dos HTML.
+URL_SITIO = 'https://lhamat123.github.io/portafolio/'
 
 
 def leer(p):
@@ -56,7 +59,7 @@ def compilar():
         for m in MARCAS:
             if m not in plantilla:
                 print(f'  (aviso) {src} no contiene {m}')
-        resultado[out] = plantilla.replace('@@CSS@@', css).replace('@@RUNTIME@@', rt)
+        resultado[out] = plantilla.replace('@@CSS@@', css).replace('@@RUNTIME@@', rt).replace('@@URL@@', URL_SITIO)
     return css, rt, resultado
 
 

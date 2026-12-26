@@ -5,6 +5,7 @@
   "scripts": {
     "build": "python3 src/build.py",
     "check": "python3 src/build.py --check",
+    "imagen": "node tools/generar-imagen.js",
     "test": "python3 src/build.py && node tests/run.js"
   },
   "devDependencies": {
